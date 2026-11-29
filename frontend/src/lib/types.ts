@@ -1,3 +1,25 @@
+export interface SitePage {
+  id: number;
+  slug: string;
+  title_en: string;
+  title_so?: string;
+  subtitle_en?: string;
+  subtitle_so?: string;
+  headline_en?: string;
+  headline_so?: string;
+  description_en?: string;
+  description_so?: string;
+  content_en?: string;
+  content_so?: string;
+  hero_image?: string;
+  seo_title_en?: string;
+  seo_title_so?: string;
+  seo_description_en?: string;
+  seo_description_so?: string;
+  published_at?: string;
+  updated_at?: string;
+}
+
 export interface ProjectItem {
   id: number;
   slug: string;

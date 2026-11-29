@@ -84,7 +84,21 @@ export default function DashboardOverviewTab({
           </span>
           <span className="text-[11px] text-hir-neutral">Direct access to frequent actions</span>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+          <button
+            type="button"
+            onClick={() => onNavigateTab('pages')}
+            className="flex items-center space-x-2.5 p-2.5 rounded-xl border border-hir-cream/80 hover:border-hir-gold hover:bg-hir-canvas text-left transition-all group"
+          >
+            <span className="w-8 h-8 rounded-lg bg-hir-cream/60 group-hover:bg-hir-deep group-hover:text-white text-hir-deep flex items-center justify-center font-bold text-sm transition-colors flex-shrink-0">
+              📑
+            </span>
+            <div className="min-w-0">
+              <span className="text-xs font-bold text-hir-charcoal block truncate">Website Pages</span>
+              <span className="text-[10px] text-hir-neutral block truncate">11 Core sections</span>
+            </div>
+          </button>
+
           <button
             type="button"
             onClick={() => onNavigateTab('projects')}

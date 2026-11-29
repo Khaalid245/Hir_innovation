@@ -5,6 +5,7 @@ import { API_BASE_URL } from '@/lib/api';
 import {
   AuthUser,
   DashboardMetrics,
+  SitePage,
   ProjectItem,
   NewsItem,
   EventItem,
@@ -19,6 +20,7 @@ import DashboardNavbar from '@/components/dashboard/DashboardNavbar';
 import DashboardSidebar, { DashboardTab } from '@/components/dashboard/DashboardSidebar';
 import DashboardLoginModal from '@/components/dashboard/DashboardLoginModal';
 import DashboardOverviewTab from '@/components/dashboard/DashboardOverviewTab';
+import PagesManagerTab from '@/components/dashboard/PagesManagerTab';
 import ProjectsManagerTab from '@/components/dashboard/ProjectsManagerTab';
 import NewsManagerTab from '@/components/dashboard/NewsManagerTab';
 import EventsManagerTab from '@/components/dashboard/EventsManagerTab';
@@ -42,6 +44,7 @@ export default function DashboardPage() {
   const [recentProjects, setRecentProjects] = useState<any[]>([]);
   const [recentArticles, setRecentArticles] = useState<any[]>([]);
 
+  const [pages, setPages] = useState<SitePage[]>([]);
   const [projects, setProjects] = useState<ProjectItem[]>([]);
   const [articles, setArticles] = useState<NewsItem[]>([]);
   const [events, setEvents] = useState<EventItem[]>([]);
@@ -82,6 +85,13 @@ export default function DashboardPage() {
         setRecentMessages(statsData.recent_messages || []);
         setRecentProjects(statsData.recent_projects || []);
         setRecentArticles(statsData.recent_articles || []);
+      }
+
+      // Fetch Website Pages
+      const pagesRes = await fetch(`${API_BASE_URL}/pages/?manage=1`);
+      if (pagesRes.ok) {
+        const pagesData = await pagesRes.json();
+        setPages(pagesData.results || pagesData);
       }
 
       // Fetch Projects
@@ -223,6 +233,24 @@ export default function DashboardPage() {
               ),
             },
             {
+              id: 'pages',
+              label: 'Pages',
+              icon: (
+                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+              ),
+            },
+            {
+              id: 'pages',
+              label: 'Pages',
+              icon: (
+                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+              ),
+            },
+            {
               id: 'projects',
               label: 'Projects',
               icon: (
@@ -347,6 +375,14 @@ export default function DashboardPage() {
               recentArticles={recentArticles}
               onNavigateTab={setActiveTab}
               onRefresh={refreshAllData}
+            />
+          )}
+
+          {activeTab === 'pages' && (
+            <PagesManagerTab
+              pages={pages}
+              onRefresh={refreshAllData}
+              token={token}
             />
           )}
 

@@ -1,4 +1,5 @@
 import {
+  SitePage,
   ProjectItem,
   NewsItem,
   EventItem,
@@ -519,6 +520,74 @@ export async function postNewsletter(payload: {
     return {
       success: true,
       message: 'Thank you for subscribing to HIR Media & Innovation Hub updates.',
+    };
+  }
+}
+
+// Fallback pages data
+export const fallbackPages: SitePage[] = [
+  { id: 1, slug: 'home', title_en: 'Home', title_so: 'Hoyga', subtitle_en: 'HIR Media & Innovation Hub', subtitle_so: 'HIR Xarunta Warbaahinta & Hal-abuurka', headline_en: 'Where Stories Meet Innovation', headline_so: 'Halka Sheekooyinku kula Kulmaan Hal-abuurka' },
+  { id: 2, slug: 'about', title_en: 'About Us', title_so: 'Nagu Saabsan', subtitle_en: 'Institutional Heritage & Mission', subtitle_so: 'Dhaxalka Hay’adeed & Howlgalka', headline_en: 'Building Cultural Longevity and Digital Capacity in Somaliland', headline_so: 'Dhisidda Saameyn Dhaqan iyo Awood Dhijitaal oo Waarta' },
+  { id: 3, slug: 'media', title_en: 'HIR Media', title_so: 'HIR Warbaahinta', subtitle_en: 'Visual Storytelling & Production', subtitle_so: 'Sheeko-wadaagga Muuqalka & Wax-soo-saarka', headline_en: 'Cinematic Documentary, Creative Storytelling & Cultural Archives', headline_so: 'Dukumiintiyo Shaleemo, Sheeko-wadaag Hal-abuur leh & Kayd Dhaqan' },
+  { id: 4, slug: 'hub', title_en: 'HIR Innovation Hub', title_so: 'HIR Xarunta Hal-abuurka', subtitle_en: 'Technology, Knowledge & Training', subtitle_so: 'Teknolojiyada, Aqoonta & Tababarka', headline_en: 'Fostering the Next Generation of Innovators and Technology Leaders', headline_so: 'Kobcinta Jiilka Soo Socda ee Hal-abuurayaasha & Hoggaamiyeyaasha Teknolojiyadda' },
+  { id: 5, slug: 'projects', title_en: 'Our Projects', title_so: 'Mashaariicdayada', subtitle_en: 'Portfolio of Work', subtitle_so: 'Diiwaanka Shaqada', headline_en: 'Impact-Driven Initiatives in Media Production and Digital Innovation', headline_so: 'Hindiseyaal Saameyn Leh oo ku saabsan Warbaahinta & Hal-abuurka' },
+  { id: 6, slug: 'news', title_en: 'News & Insights', title_so: 'Wararka & Aragtiyaha', subtitle_en: 'Perspectives & Updates', subtitle_so: 'Aragtiyaha & Wararkii Ugu Dambeeyay', headline_en: 'Editorial Analysis, Dispatches, and Sector Briefings', headline_so: 'Falanqaynta Warbaahinta, Wargeysyada, iyo Warbixinada Qaybaha' },
+  { id: 7, slug: 'events', title_en: 'Events', title_so: 'Munaasabadaha', subtitle_en: 'Gatherings & Workshops', subtitle_so: 'Kulamada & Tababarrada', headline_en: 'Summits, Hackathons, Masterclasses, and Community Gatherings', headline_so: 'Shirarka, Tartamada Teknolojiyada, Xiisadaha Gaarka ah, iyo Kulamada Bulshada' },
+  { id: 8, slug: 'gallery', title_en: 'Gallery', title_so: 'Sawirrada', subtitle_en: 'Visual Showcase', subtitle_so: 'Bandhigga Muuqalka', headline_en: 'High-Fidelity Archival Photography and Production Reels', headline_so: 'Sawirro Tayo Sare leh iyo Muuqaallada Wax-soo-saarka' },
+  { id: 9, slug: 'team', title_en: 'Our Team', title_so: 'Kooxdayada', subtitle_en: 'Creative & Technical Leadership', subtitle_so: 'Hoggaanka Hal-abuurka & Farsamada', headline_en: 'The Directors, Producers, Engineers, and Mentors Driving HIR', headline_so: 'Agaasimeyaasha, Soo-saareyaasha, Injineerrada, iyo Hagayaasha HIR' },
+  { id: 10, slug: 'partners', title_en: 'Partners', title_so: 'Bahwadaagta', subtitle_en: 'Institutional Collaborations', subtitle_so: 'Wadashaqeynta Hay’adaha', headline_en: 'Trusted by International Organizations, Tech Ecosystems, and Academic Bodies', headline_so: 'Aaminaada Hay’adaha Caalamiga ah, Nidaamka Teknolojiyada, iyo Jaamacadaha' },
+  { id: 11, slug: 'contact', title_en: 'Contact Us', title_so: 'Nala Soo Xidhiidh', subtitle_en: 'Start a Conversation', subtitle_so: 'Bilow Wadahadal', headline_en: 'Partner With Us, Join Our Incubation Cohorts, or Commission Productions', headline_so: 'Nagala Shaqee Mashruuc, Ku Soo Biir Xarunta Hal-abuurka, ama Dalbo Wax-soo-saar' },
+];
+
+// Website Pages Management APIs
+export async function getPages(manage = false): Promise<SitePage[]> {
+  const query = manage ? '?manage=1' : '';
+  const data = await fetchFromApi<{ results: SitePage[] }>(`/pages/${query}`);
+  if (data !== null && data.results !== undefined) {
+    return data.results;
+  }
+  return fallbackPages;
+}
+
+export async function getPage(slug: string): Promise<SitePage | null> {
+  const data = await fetchFromApi<SitePage>(`/pages/${slug}/`);
+  if (data !== null) return data;
+  return fallbackPages.find((p) => p.slug === slug) || null;
+}
+
+export async function updatePage(
+  slug: string,
+  payload: Partial<SitePage> | FormData,
+  token?: string | null
+): Promise<{ success: boolean; data?: SitePage; error?: string }> {
+  try {
+    const isFormData = typeof FormData !== 'undefined' && payload instanceof FormData;
+    const headers: Record<string, string> = {};
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+    if (!isFormData) {
+      headers['Content-Type'] = 'application/json';
+    }
+
+    const res = await fetch(`${API_BASE_URL}/pages/${slug}/`, {
+      method: 'PATCH',
+      headers,
+      body: isFormData ? payload : JSON.stringify(payload),
+    });
+
+    const data = await res.json();
+    if (res.ok) {
+      return { success: true, data };
+    }
+    return {
+      success: false,
+      error: data?.detail || Object.values(data || {}).flat().join(' ') || 'Failed to update page.',
+    };
+  } catch (err: unknown) {
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : 'Network error updating page.',
     };
   }
 }

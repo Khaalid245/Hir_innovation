@@ -1,0 +1,26 @@
+# Bidirectional Requirements Traceability Matrix
+project_id: "PROJ-[PROJECT-SLUG]-[YEAR]"
+last_audited: "YYYY-MM-DDTHH:MM:SSZ"
+schema_version: 1
+
+traceability_records:
+  - requirement_id: "REQ-[MOD]-[000]"
+    document_source: "docs/specifications/SRS_v1.0.md"
+    declared_version: "v1.0"
+    normalized_sha256: "0000000000000000000000000000000000000000000000000000000000000000"
+    title: "Requirement Title"
+    category: "FUNCTIONAL | NON_FUNCTIONAL | CONSTRAINT"
+    approval_status: "APPROVED_BY_PO"
+    epistemic_classification: "CONFIRMED_FACT"
+    lifecycle_status: "ACTIVE"
+    supersession_history:
+      superseded_by: null
+      supersedes: null
+      invalidation_reason: null
+      authoritative_source_override: null
+    mapped_tasks:
+      - task_id: "TASK-[ROLE]-[000]"
+        status: "PENDING | READY | DISPATCHED | IN_REVIEW | VERIFIED | INTEGRATED | BLOCKED | FAILED | CANCELLED"
+        code_diff_hash: null
+        qa_test_id: null
+        verification_verdict: null

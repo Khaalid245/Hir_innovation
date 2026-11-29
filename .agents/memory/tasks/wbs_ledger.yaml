@@ -1,0 +1,23 @@
+# Work Breakdown Structure (WBS) & Task Lifecycle Ledger
+project_id: "PROJ-[PROJECT-SLUG]-[YEAR]"
+last_updated: "YYYY-MM-DDTHH:MM:SSZ"
+author_role: "aief-engineering-director"
+schema_version: 1
+
+tasks_inventory:
+  - task_id: "TASK-[ROLE]-[000]"
+    srs_requirement_id: "REQ-[MOD]-[000]"
+    title: "Task Title"
+    assigned_agent: "aief-[specialist-role]"
+    risk_tier: "Tier 1 (Low) | Tier 2 (Medium) | Tier 3 (High/Security-Critical)"
+    execution_mode: "sequential | parallel | disjoint"
+    isolation_strategy: "doc_ownership | feature_branch | git_worktree"
+    worktree_or_branch: "feature/[task-id]-[slug]"
+    state: "PENDING" # PENDING | READY | DISPATCHED | IN_REVIEW | VERIFIED | INTEGRATED | BLOCKED | FAILED | CANCELLED
+    prerequisites: []
+    retry_count: 0
+    max_retries: 3
+    defect_envelope_ref: null
+    blocker_reason: null
+    created_at: "YYYY-MM-DDTHH:MM:SSZ"
+    completed_at: null

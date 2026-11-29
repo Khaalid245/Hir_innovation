@@ -1,0 +1,34 @@
+# Observability, Telemetry & Alerting Specification
+schema_version: 1
+project_id: "PROJ-[PROJECT-SLUG]-[YEAR]"
+last_updated: "YYYY-MM-DDTHH:MM:SSZ"
+author_role: "aief-devops-sre-engineer"
+
+service_level_objectives:
+  - name: "availability"
+    target_percentage: 99.9
+    sli_metric: "sum(rate(http_requests_total{status!~'5..'}[5m])) / sum(rate(http_requests_total[5m]))"
+    window: "30d"
+  - name: "latency_p95"
+    target_ms: 250
+    sli_metric: "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[5m])) by (le))"
+    window: "30d"
+
+alert_rules:
+  - alert_id: "ALT-001"
+    severity: "SEV-1"
+    name: "HighErrorRate5xx"
+    condition: "rate(http_requests_total{status=~'5..'}[2m]) / rate(http_requests_total[2m]) > 0.05"
+    for_duration: "1m"
+    runbook_ref: "operations/runbooks/service_lifecycle.md#high-error-rate"
+  - alert_id: "ALT-002"
+    severity: "SEV-2"
+    name: "DatabaseConnectionExhaustion"
+    condition: "pg_stat_activity_count / pg_settings_max_connections > 0.85"
+    for_duration: "3m"
+    runbook_ref: "operations/runbooks/service_lifecycle.md#db-pool-exhaustion"
+
+logging_contract:
+  format: "JSON"
+  required_fields: ["timestamp", "level", "service", "trace_id", "message"]
+  redacted_fields: ["password", "token", "secret", "authorization", "credit_card"]

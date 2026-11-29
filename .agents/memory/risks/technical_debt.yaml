@@ -1,0 +1,23 @@
+# Risks & Technical Debt Register
+project_id: "PROJ-[PROJECT-SLUG]-[YEAR]"
+last_updated: "YYYY-MM-DDTHH:MM:SSZ"
+author_role: "aief-system-architect"
+schema_version: 1
+
+technical_debt_items:
+  - debt_id: "DEBT-[000]"
+    identified_date: "YYYY-MM-DD"
+    component: ""
+    description: ""
+    rationale: "Deliberate trade-off for MVP / Temporary stub"
+    impact: "LOW | MEDIUM | HIGH"
+    remediation_task_id: null
+    status: "OPEN | REMEDIATED | ACCEPTED"
+
+nfr_risks:
+  - risk_id: "RISK-NFR-[000]"
+    target_nfr: "NFR-[000]"
+    risk_category: "LATENCY | CONCURRENCY | SECURITY | COMPLIANCE"
+    description: ""
+    mitigation_strategy: ""
+    status: "MONITORING | MITIGATED | ESCALATED_TO_PO"

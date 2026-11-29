@@ -1,0 +1,30 @@
+# System Architecture Topology & Component Boundaries
+project_id: "PROJ-[PROJECT-SLUG]-[YEAR]"
+last_updated: "YYYY-MM-DDTHH:MM:SSZ"
+author_role: "aief-system-architect"
+schema_version: 1
+
+system_overview:
+  architecture_pattern: "Layered | Clean Architecture | Hexagonal | Monolith | Microservices"
+  approved_stack:
+    frontend: ""
+    backend: ""
+    mobile: ""
+    database: ""
+    infrastructure: ""
+
+components:
+  - component_id: "COMP-[NAME]"
+    name: "Component Name"
+    owning_agent: "aief-[specialist-role]"
+    directory_boundary: "src/path/to/component/"
+    interface_contracts:
+      inbound: []
+      outbound: []
+    dependencies: []
+
+active_adrs:
+  - adr_id: "ADR-001"
+    title: "ADR Title"
+    path: ".agents/memory/architecture/adr/ADR-001-title.md"
+    status: "ACCEPTED"

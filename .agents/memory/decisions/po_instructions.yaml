@@ -1,0 +1,24 @@
+# Project Owner Decisions & Governance Ledger
+project_id: "PROJ-[PROJECT-SLUG]-[YEAR]"
+last_updated: "YYYY-MM-DDTHH:MM:SSZ"
+author_role: "aief-engineering-director"
+schema_version: 1
+
+directives:
+  - directive_id: "DIR-[000]"
+    date: "YYYY-MM-DDTHH:MM:SSZ"
+    source: "Project Owner (Human)"
+    scope: "SCOPE_CHANGE | STACK_DECISION | CER_RESOLUTION | MILESTONE_APPROVAL"
+    summary: ""
+    binding_decision: ""
+    impacted_requirements: []
+    impacted_tasks: []
+    superseded_records: []
+    lifecycle_status: "ACTIVE"
+
+resolved_conflict_records:
+  - cer_id: "CER-[000]"
+    resolution_date: "YYYY-MM-DDTHH:MM:SSZ"
+    po_decision: ""
+    superseded_document: ""
+    authoritative_source_override: ""

@@ -1,0 +1,55 @@
+{% extends "admin/index.html" %}
+{% load i18n static %}
+
+{% block content %}
+<div id="content-main">
+
+  {% if hir_metrics %}
+  <!-- Executive Overview Cards (Specification Section 3.2 & 5.2) -->
+  <div style="margin-bottom: 30px;">
+    <div style="background: #512117; color: #FAF8F5; padding: 20px 24px; border-radius: 8px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(81, 33, 23, 0.15);">
+      <div>
+        <h2 style="margin: 0; font-size: 20px; font-weight: 700; color: #FFFFFF; font-family: 'Manrope', system-ui, sans-serif;">HIR Media & Innovation Hub — Administration Portal</h2>
+        <p style="margin: 4px 0 0 0; font-size: 13px; color: #EDE5DC; opacity: 0.9;">Centralized content management, publishing workflow, and inquiries monitor.</p>
+      </div>
+      <div style="background: rgba(255,255,255,0.1); border: 1px solid #B99560; padding: 6px 14px; border-radius: 4px; font-size: 12px; font-weight: 600; color: #d6b98e;">
+        Production Baseline v2.0
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px;">
+      {% for card in hir_metrics %}
+      <div style="background: #FFFFFF; border: 1px solid #EDE5DC; border-top: 4px solid {{ card.color }}; border-radius: 6px; padding: 18px 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.05); display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: baseline;">
+            <span style="font-size: 13px; font-weight: 600; text-transform: uppercase; color: #716A64; letter-spacing: 0.5px;">{{ card.title }}</span>
+            <span style="font-size: 26px; font-weight: 700; color: #24211F;">{{ card.total }}</span>
+          </div>
+          <div style="font-size: 12px; color: #8B6848; margin-top: 4px; font-weight: 500;">
+            {{ card.detail }}
+          </div>
+        </div>
+
+        <div style="margin-top: 16px; pt-3; border-top: 1px solid #F0E7DF; display: flex; justify-content: space-between; align-items: center;">
+          {% if card.list_url %}
+          <a href="{{ card.list_url }}" style="font-size: 12px; color: #512117; text-decoration: none; font-weight: 600;">View All →</a>
+          {% else %}
+          <span></span>
+          {% endif %}
+
+          {% if card.add_url %}
+          <a href="{{ card.add_url }}" style="background: #512117; color: #FFFFFF; padding: 4px 10px; border-radius: 4px; font-size: 11px; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
+            + Add New
+          </a>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Original App List -->
+  {{ block.super }}
+</div>
+{% endblock %}

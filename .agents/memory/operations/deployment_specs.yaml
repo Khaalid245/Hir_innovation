@@ -1,0 +1,45 @@
+# Operations, Deployment & Environment Contracts
+project_id: "PROJ-[PROJECT-SLUG]-[YEAR]"
+last_updated: "YYYY-MM-DDTHH:MM:SSZ"
+author_role: "aief-devops-sre-engineer"
+schema_version: 2
+
+deployment_environments:
+  - environment: "production" # local | staging | production
+    infrastructure_target: "Docker | Kubernetes | Cloud Run | VM"
+    iac_tool: "compose | helm | terraform | none"
+    iac_manifest_path: "deploy/production/"
+    healthcheck_endpoint: "/healthz"
+    readiness_endpoint: "/readyz"
+    deployment_strategy: "rolling | blue_green | canary"
+    canary_steps: [5, 25, 100]
+    automated_rollback_monitoring: true
+    rollback_execution_requires_po_approval: true
+    rollback_triggers:
+      max_5xx_error_percentage: 1.0
+      evaluation_window_minutes: 3
+    service_level_objectives:
+      rpo_minutes: 60
+      rto_minutes: 30
+    required_env_vars:
+      # Variable names ONLY. Never store raw secret values in memory!
+      - var_name: "PORT"
+        description: "Application listening port"
+        is_secret: false
+      - var_name: "DATABASE_URL"
+        description: "PostgreSQL connection string reference"
+        is_secret: true
+      - var_name: "JWT_SECRET_KEY"
+        description: "Cryptographic signing key reference"
+        is_secret: true
+
+release_history:
+  - release_tag: "v0.1.0"
+    deployment_date: "YYYY-MM-DDTHH:MM:SSZ"
+    approved_by_po: true
+    po_approval_ref: "PO-RELEASE-AUTH-001"
+    git_commit_sha: ""
+    prr_score: 95.0
+    strategy_used: "rolling"
+    rollback_plan_verified: true
+    post_deployment_smoke_status: "PASSED"

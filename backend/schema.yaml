@@ -1,0 +1,1856 @@
+openapi: 3.0.3
+info:
+  title: HIR Media & Innovation Hub Corporate API
+  version: 1.0.0
+  description: Official REST API for the HIR Media & Innovation Hub digital platform.
+paths:
+  /api/v1/contact/:
+    post:
+      operationId: api_v1_contact_create
+      description: |-
+        Public API endpoint to submit a message via the Contact Us form.
+        Captures client IP, validates content, and persists directly to PostgreSQL
+        before asynchronous email notification.
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContactMessageCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ContactMessageCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ContactMessageCreateRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactMessageCreate'
+          description: ''
+  /api/v1/events/:
+    get:
+      operationId: api_v1_events_list
+      description: |-
+        Public API endpoint for Events.
+        Query parameter ?status=upcoming or ?status=completed partitions results.
+      parameters:
+      - in: query
+        name: division
+        schema:
+          type: string
+          enum:
+          - both
+          - hub
+          - media
+        description: |-
+          * `media` - HIR Media
+          * `hub` - HIR Innovation Hub
+          * `both` - Shared / Institutional
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedEventList'
+          description: ''
+  /api/v1/events/{slug}/:
+    get:
+      operationId: api_v1_events_retrieve
+      description: |-
+        Public API endpoint for Events.
+        Query parameter ?status=upcoming or ?status=completed partitions results.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+          title: URL Slug
+        required: true
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+          description: ''
+  /api/v1/gallery/categories/:
+    get:
+      operationId: api_v1_gallery_categories_list
+      description: Public API endpoint for gallery categories.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GalleryCategory'
+          description: ''
+  /api/v1/gallery/categories/{slug}/:
+    get:
+      operationId: api_v1_gallery_categories_retrieve
+      description: Public API endpoint for gallery categories.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GalleryCategory'
+          description: ''
+  /api/v1/gallery/items/:
+    get:
+      operationId: api_v1_gallery_items_list
+      description: |-
+        Public API endpoint for photo and video gallery items.
+        Filters by ?category=<slug> or ?media_type=photo|video.
+      parameters:
+      - in: query
+        name: media_type
+        schema:
+          type: string
+          enum:
+          - photo
+          - video
+        description: |-
+          * `photo` - Photograph
+          * `video` - Video Production
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedGalleryItemList'
+          description: ''
+  /api/v1/gallery/items/{id}/:
+    get:
+      operationId: api_v1_gallery_items_retrieve
+      description: |-
+        Public API endpoint for photo and video gallery items.
+        Filters by ?category=<slug> or ?media_type=photo|video.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Gallery Item.
+        required: true
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GalleryItem'
+          description: ''
+  /api/v1/health/:
+    get:
+      operationId: api_v1_health_retrieve
+      description: Verifies the backend API and database operational status.
+      summary: System Health & Database Probe
+      tags:
+      - api
+      responses:
+        '200':
+          description: System is operational and database connected.
+        '503':
+          description: Database or backend subsystem unavailable.
+  /api/v1/news/:
+    get:
+      operationId: api_v1_news_list
+      description: Public API endpoint for News & Insights articles.
+      parameters:
+      - in: query
+        name: division
+        schema:
+          type: string
+          title: Division / Focus
+          enum:
+          - both
+          - hub
+          - media
+        description: |-
+          * `media` - HIR Media
+          * `hub` - HIR Innovation Hub
+          * `both` - Shared / Institutional
+      - in: query
+        name: is_featured
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedNewsArticleListList'
+          description: ''
+  /api/v1/news/{slug}/:
+    get:
+      operationId: api_v1_news_retrieve
+      description: Public API endpoint for News & Insights articles.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+          title: URL Slug
+        required: true
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NewsArticleDetail'
+          description: ''
+  /api/v1/newsletter/:
+    post:
+      operationId: api_v1_newsletter_create
+      description: |-
+        Public API endpoint for newsletter subscriptions.
+        Guarantees idempotency and handles duplicate emails gracefully.
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewsletterSubscriberCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NewsletterSubscriberCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NewsletterSubscriberCreateRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NewsletterSubscriberCreate'
+          description: ''
+  /api/v1/pages/:
+    get:
+      operationId: api_v1_pages_list
+      description: |-
+        Public API endpoint to retrieve published website sections.
+        Lookup by slug (e.g. /api/v1/pages/about/).
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPageList'
+          description: ''
+  /api/v1/pages/{slug}/:
+    get:
+      operationId: api_v1_pages_retrieve
+      description: |-
+        Public API endpoint to retrieve published website sections.
+        Lookup by slug (e.g. /api/v1/pages/about/).
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          enum:
+          - home
+          - about
+          - media
+          - hub
+          - projects
+          - news
+          - gallery
+          - events
+          - team
+          - partners
+          - contact
+          type: string
+          title: Section Slug
+          description: |-
+            Fixed route identifier for this public section.
+
+            * `home` - Home
+            * `about` - About Us
+            * `media` - HIR Media
+            * `hub` - HIR Innovation Hub
+            * `projects` - Our Projects
+            * `news` - News & Insights
+            * `gallery` - Gallery
+            * `events` - Events
+            * `team` - Our Team
+            * `partners` - Partners
+            * `contact` - Contact Us
+        required: true
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Page'
+          description: ''
+  /api/v1/partners/:
+    get:
+      operationId: api_v1_partners_list
+      description: Public API endpoint for institutional partners and logos.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPartnerList'
+          description: ''
+  /api/v1/partners/{id}/:
+    get:
+      operationId: api_v1_partners_retrieve
+      description: Public API endpoint for institutional partners and logos.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Partner Organization.
+        required: true
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Partner'
+          description: ''
+  /api/v1/projects/:
+    get:
+      operationId: api_v1_projects_list
+      description: |-
+        Public API endpoint for HIR projects.
+        Supports division filtering (?division=media or ?division=hub) and featured flags.
+      parameters:
+      - in: query
+        name: division
+        schema:
+          type: string
+          enum:
+          - both
+          - hub
+          - media
+        description: |-
+          * `media` - HIR Media
+          * `hub` - HIR Innovation Hub
+          * `both` - Shared / Institutional
+      - in: query
+        name: is_featured
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedProjectListList'
+          description: ''
+  /api/v1/projects/{slug}/:
+    get:
+      operationId: api_v1_projects_retrieve
+      description: |-
+        Public API endpoint for HIR projects.
+        Supports division filtering (?division=media or ?division=hub) and featured flags.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+          title: URL Slug
+        required: true
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectDetail'
+          description: ''
+  /api/v1/search/:
+    get:
+      operationId: api_v1_search_retrieve
+      description: Searches published pages, projects, news articles, and events across
+        English and Somali content.
+      summary: Global Full-Text Search
+      parameters:
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Search query keyword or phrase
+        required: true
+      tags:
+      - api
+      responses:
+        '200':
+          description: Grouped search results.
+        '400':
+          description: Missing query parameter.
+  /api/v1/settings/:
+    get:
+      operationId: api_v1_settings_retrieve
+      description: |-
+        Public API endpoint returning the organization-wide website settings,
+        contact details, social links, WhatsApp configuration, and default SEO.
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SiteSettings'
+          description: ''
+  /api/v1/team/:
+    get:
+      operationId: api_v1_team_list
+      description: Public API endpoint for team member profiles.
+      parameters:
+      - in: query
+        name: division
+        schema:
+          type: string
+          enum:
+          - both
+          - hub
+          - media
+        description: |-
+          * `media` - HIR Media
+          * `hub` - HIR Innovation Hub
+          * `both` - Shared / Institutional
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedTeamMemberList'
+          description: ''
+  /api/v1/team/{id}/:
+    get:
+      operationId: api_v1_team_retrieve
+      description: Public API endpoint for team member profiles.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Team Member.
+        required: true
+      tags:
+      - api
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeamMember'
+          description: ''
+components:
+  schemas:
+    ContactMessageCreate:
+      type: object
+      description: Serializer for incoming public contact form submissions.
+      properties:
+        name:
+          type: string
+          title: Sender Name
+          maxLength: 120
+        email:
+          type: string
+          format: email
+          title: Sender Email
+          maxLength: 254
+        phone:
+          type: string
+          title: Phone Number
+          maxLength: 50
+        subject:
+          type: string
+          maxLength: 200
+        message:
+          type: string
+          title: Message Body
+      required:
+      - email
+      - message
+      - name
+      - subject
+    ContactMessageCreateRequest:
+      type: object
+      description: Serializer for incoming public contact form submissions.
+      properties:
+        name:
+          type: string
+          minLength: 1
+          title: Sender Name
+          maxLength: 120
+        email:
+          type: string
+          format: email
+          minLength: 1
+          title: Sender Email
+          maxLength: 254
+        phone:
+          type: string
+          title: Phone Number
+          maxLength: 50
+        subject:
+          type: string
+          minLength: 1
+          maxLength: 200
+        message:
+          type: string
+          minLength: 1
+          title: Message Body
+        honeypot:
+          type: string
+          writeOnly: true
+      required:
+      - email
+      - message
+      - name
+      - subject
+    DivisionEnum:
+      enum:
+      - media
+      - hub
+      - both
+      type: string
+      description: |-
+        * `media` - HIR Media
+        * `hub` - HIR Innovation Hub
+        * `both` - Shared / Institutional
+    Event:
+      type: object
+      description: Serializer for public events with calculated completion flag.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title_en:
+          type: string
+          title: Event Title (English)
+          maxLength: 250
+        title_so:
+          type: string
+          title: Event Title (Somali)
+          maxLength: 250
+        slug:
+          type: string
+          title: URL Slug
+          maxLength: 250
+          pattern: ^[-a-zA-Z0-9_]+$
+        division:
+          $ref: '#/components/schemas/DivisionEnum'
+        division_display:
+          type: string
+          readOnly: true
+        category_en:
+          type: string
+          title: Category (English)
+          maxLength: 100
+        category_so:
+          type: string
+          title: Category (Somali)
+          maxLength: 100
+        start_datetime:
+          type: string
+          format: date-time
+          title: Start Date & Time
+        end_datetime:
+          type: string
+          format: date-time
+          nullable: true
+          title: End Date & Time
+        location_en:
+          type: string
+          title: Location (English)
+          maxLength: 255
+        location_so:
+          type: string
+          title: Location (Somali)
+          maxLength: 255
+        summary_en:
+          type: string
+          title: Summary (English)
+        summary_so:
+          type: string
+          title: Summary (Somali)
+        description_en:
+          type: string
+          title: Full Description (English)
+        description_so:
+          type: string
+          title: Full Description (Somali)
+        banner_image:
+          type: string
+          format: uri
+          title: Event Banner Image
+        is_completed:
+          type: boolean
+          readOnly: true
+        seo_title_en:
+          type: string
+          title: SEO Title (English)
+          maxLength: 150
+        seo_title_so:
+          type: string
+          title: SEO Title (Somali)
+          maxLength: 150
+        seo_description_en:
+          type: string
+          title: SEO Description (English)
+        seo_description_so:
+          type: string
+          title: SEO Description (Somali)
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: Timestamp when this item was first transitioned to Published.
+      required:
+      - banner_image
+      - division_display
+      - id
+      - is_completed
+      - slug
+      - start_datetime
+      - summary_en
+      - title_en
+    GalleryCategory:
+      type: object
+      description: Serializer for gallery categories.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name_en:
+          type: string
+          title: Category Name (English)
+          maxLength: 100
+        name_so:
+          type: string
+          title: Category Name (Somali)
+          maxLength: 100
+        slug:
+          type: string
+          maxLength: 100
+          pattern: ^[-a-zA-Z0-9_]+$
+        display_order:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+      required:
+      - id
+      - name_en
+      - slug
+    GalleryItem:
+      type: object
+      description: Serializer for photo and video items.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        category:
+          type: integer
+        category_slug:
+          type: string
+          readOnly: true
+        category_name_en:
+          type: string
+          readOnly: true
+        category_name_so:
+          type: string
+          readOnly: true
+        media_type:
+          $ref: '#/components/schemas/GalleryItemMediaTypeEnum'
+        title_en:
+          type: string
+          title: Title (English)
+          maxLength: 200
+        title_so:
+          type: string
+          title: Title (Somali)
+          maxLength: 200
+        description_en:
+          type: string
+          title: Description (English)
+        description_so:
+          type: string
+          title: Description (Somali)
+        image:
+          type: string
+          format: uri
+          nullable: true
+          title: Photograph / Video Thumbnail
+        video_url:
+          type: string
+          format: uri
+          description: YouTube or Vimeo link if this is a video.
+          maxLength: 200
+        video_duration:
+          type: string
+          description: e.g. 03:45
+          maxLength: 20
+        display_order:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - category
+      - category_name_en
+      - category_name_so
+      - category_slug
+      - created_at
+      - id
+      - title_en
+    GalleryItemMediaTypeEnum:
+      enum:
+      - photo
+      - video
+      type: string
+      description: |-
+        * `photo` - Photograph
+        * `video` - Video Production
+    NewsArticleDetail:
+      type: object
+      description: Detailed serializer for news articles.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title_en:
+          type: string
+          title: Article Title (English)
+          maxLength: 250
+        title_so:
+          type: string
+          title: Article Title (Somali)
+          maxLength: 250
+        slug:
+          type: string
+          title: URL Slug
+          maxLength: 250
+          pattern: ^[-a-zA-Z0-9_]+$
+        division:
+          allOf:
+          - $ref: '#/components/schemas/DivisionEnum'
+          title: Division / Focus
+        division_display:
+          type: string
+          readOnly: true
+        category_en:
+          type: string
+          title: Category (English)
+          maxLength: 100
+        category_so:
+          type: string
+          title: Category (Somali)
+          maxLength: 100
+        excerpt_en:
+          type: string
+          title: Excerpt / Summary (English)
+        excerpt_so:
+          type: string
+          title: Excerpt / Summary (Somali)
+        content_en:
+          type: string
+          title: Article Body (English)
+        content_so:
+          type: string
+          title: Article Body (Somali)
+        featured_image:
+          type: string
+          format: uri
+        author_name:
+          type: string
+          maxLength: 120
+        reading_time_minutes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: Read Time (minutes)
+        is_featured:
+          type: boolean
+          title: Featured on Homepage
+        seo_title_en:
+          type: string
+          title: SEO Title (English)
+          maxLength: 150
+        seo_title_so:
+          type: string
+          title: SEO Title (Somali)
+          maxLength: 150
+        seo_description_en:
+          type: string
+          title: SEO Description (English)
+        seo_description_so:
+          type: string
+          title: SEO Description (Somali)
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: Timestamp when this item was first transitioned to Published.
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - content_en
+      - created_at
+      - division_display
+      - excerpt_en
+      - featured_image
+      - id
+      - slug
+      - title_en
+    NewsArticleList:
+      type: object
+      description: Concise serializer for news listings and cards.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title_en:
+          type: string
+          title: Article Title (English)
+          maxLength: 250
+        title_so:
+          type: string
+          title: Article Title (Somali)
+          maxLength: 250
+        slug:
+          type: string
+          title: URL Slug
+          maxLength: 250
+          pattern: ^[-a-zA-Z0-9_]+$
+        division:
+          allOf:
+          - $ref: '#/components/schemas/DivisionEnum'
+          title: Division / Focus
+        division_display:
+          type: string
+          readOnly: true
+        category_en:
+          type: string
+          title: Category (English)
+          maxLength: 100
+        category_so:
+          type: string
+          title: Category (Somali)
+          maxLength: 100
+        excerpt_en:
+          type: string
+          title: Excerpt / Summary (English)
+        excerpt_so:
+          type: string
+          title: Excerpt / Summary (Somali)
+        featured_image:
+          type: string
+          format: uri
+        author_name:
+          type: string
+          maxLength: 120
+        reading_time_minutes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: Read Time (minutes)
+        is_featured:
+          type: boolean
+          title: Featured on Homepage
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: Timestamp when this item was first transitioned to Published.
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - division_display
+      - excerpt_en
+      - featured_image
+      - id
+      - slug
+      - title_en
+    NewsletterSubscriberCreate:
+      type: object
+      description: Serializer for newsletter subscriptions with idempotent deduplication.
+      properties:
+        email:
+          type: string
+          format: email
+          title: Subscriber Email
+          maxLength: 254
+        preferred_language:
+          $ref: '#/components/schemas/PreferredLanguageEnum'
+        source_page:
+          type: string
+          title: Source Form / Page
+          maxLength: 100
+      required:
+      - email
+    NewsletterSubscriberCreateRequest:
+      type: object
+      description: Serializer for newsletter subscriptions with idempotent deduplication.
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          title: Subscriber Email
+          maxLength: 254
+        preferred_language:
+          $ref: '#/components/schemas/PreferredLanguageEnum'
+        source_page:
+          type: string
+          title: Source Form / Page
+          maxLength: 100
+      required:
+      - email
+    Page:
+      type: object
+      description: Serializer for public website section pages.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          allOf:
+          - $ref: '#/components/schemas/SlugEnum'
+          title: Section Slug
+          description: |-
+            Fixed route identifier for this public section.
+
+            * `home` - Home
+            * `about` - About Us
+            * `media` - HIR Media
+            * `hub` - HIR Innovation Hub
+            * `projects` - Our Projects
+            * `news` - News & Insights
+            * `gallery` - Gallery
+            * `events` - Events
+            * `team` - Our Team
+            * `partners` - Partners
+            * `contact` - Contact Us
+        title_en:
+          type: string
+          title: Title (English)
+          maxLength: 200
+        title_so:
+          type: string
+          title: Title (Somali)
+          maxLength: 200
+        subtitle_en:
+          type: string
+          title: Subtitle / Eyebrow (English)
+          maxLength: 300
+        subtitle_so:
+          type: string
+          title: Subtitle / Eyebrow (Somali)
+          maxLength: 300
+        headline_en:
+          type: string
+          title: Headline (English)
+          maxLength: 300
+        headline_so:
+          type: string
+          title: Headline (Somali)
+          maxLength: 300
+        description_en:
+          type: string
+          title: Description (English)
+        description_so:
+          type: string
+          title: Description (Somali)
+        content_en:
+          type: string
+          title: Main Content / Narrative (English)
+        content_so:
+          type: string
+          title: Main Content / Narrative (Somali)
+        hero_image:
+          type: string
+          format: uri
+          nullable: true
+        seo_title_en:
+          type: string
+          title: SEO Title (English)
+          maxLength: 150
+        seo_title_so:
+          type: string
+          title: SEO Title (Somali)
+          maxLength: 150
+        seo_description_en:
+          type: string
+          title: SEO Description (English)
+        seo_description_so:
+          type: string
+          title: SEO Description (Somali)
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: Timestamp when this item was first transitioned to Published.
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - id
+      - slug
+      - title_en
+      - updated_at
+    PaginatedEventList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Event'
+    PaginatedGalleryItemList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/GalleryItem'
+    PaginatedNewsArticleListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/NewsArticleList'
+    PaginatedPageList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Page'
+    PaginatedPartnerList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Partner'
+    PaginatedProjectListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProjectList'
+    PaginatedTeamMemberList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeamMember'
+    Partner:
+      type: object
+      description: Serializer for partner institutions and logos.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Organization Name
+          maxLength: 150
+        logo:
+          type: string
+          format: uri
+          title: Partner Logo
+        website_url:
+          type: string
+          format: uri
+          title: Website Link
+          maxLength: 200
+        description_en:
+          type: string
+          title: Description (English)
+        description_so:
+          type: string
+          title: Description (Somali)
+        display_order:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+      required:
+      - id
+      - logo
+      - name
+    PreferredLanguageEnum:
+      enum:
+      - en
+      - so
+      type: string
+      description: |-
+        * `en` - English
+        * `so` - Somali
+    ProjectDetail:
+      type: object
+      description: Comprehensive serializer for project case study detail pages.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title_en:
+          type: string
+          title: Project Title (English)
+          maxLength: 250
+        title_so:
+          type: string
+          title: Project Title (Somali)
+          maxLength: 250
+        slug:
+          type: string
+          title: URL Slug
+          maxLength: 250
+          pattern: ^[-a-zA-Z0-9_]+$
+        division:
+          $ref: '#/components/schemas/DivisionEnum'
+        division_display:
+          type: string
+          readOnly: true
+        client_en:
+          type: string
+          title: Client / Partner (English)
+          maxLength: 150
+        client_so:
+          type: string
+          title: Client / Partner (Somali)
+          maxLength: 150
+        category_en:
+          type: string
+          title: Category / Tag (English)
+          maxLength: 100
+        category_so:
+          type: string
+          title: Category / Tag (Somali)
+          maxLength: 100
+        summary_en:
+          type: string
+          title: Short Summary (English)
+        summary_so:
+          type: string
+          title: Short Summary (Somali)
+        description_en:
+          type: string
+          title: Full Description (English)
+        description_so:
+          type: string
+          title: Full Description (Somali)
+        cover_image:
+          type: string
+          format: uri
+        video_url:
+          type: string
+          format: uri
+          description: YouTube or Vimeo embed link (e.g. for documentary / commercial
+            reel).
+          maxLength: 200
+        is_featured:
+          type: boolean
+          title: Feature on Homepage
+        completion_date:
+          type: string
+          format: date
+          nullable: true
+        media_items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProjectMedia'
+          readOnly: true
+        seo_title_en:
+          type: string
+          title: SEO Title (English)
+          maxLength: 150
+        seo_title_so:
+          type: string
+          title: SEO Title (Somali)
+          maxLength: 150
+        seo_description_en:
+          type: string
+          title: SEO Description (English)
+        seo_description_so:
+          type: string
+          title: SEO Description (Somali)
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: Timestamp when this item was first transitioned to Published.
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - cover_image
+      - created_at
+      - division_display
+      - id
+      - media_items
+      - slug
+      - summary_en
+      - title_en
+    ProjectList:
+      type: object
+      description: Concise serializer for project catalogs and cards.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title_en:
+          type: string
+          title: Project Title (English)
+          maxLength: 250
+        title_so:
+          type: string
+          title: Project Title (Somali)
+          maxLength: 250
+        slug:
+          type: string
+          title: URL Slug
+          maxLength: 250
+          pattern: ^[-a-zA-Z0-9_]+$
+        division:
+          $ref: '#/components/schemas/DivisionEnum'
+        division_display:
+          type: string
+          readOnly: true
+        client_en:
+          type: string
+          title: Client / Partner (English)
+          maxLength: 150
+        client_so:
+          type: string
+          title: Client / Partner (Somali)
+          maxLength: 150
+        category_en:
+          type: string
+          title: Category / Tag (English)
+          maxLength: 100
+        category_so:
+          type: string
+          title: Category / Tag (Somali)
+          maxLength: 100
+        summary_en:
+          type: string
+          title: Short Summary (English)
+        summary_so:
+          type: string
+          title: Short Summary (Somali)
+        cover_image:
+          type: string
+          format: uri
+        video_url:
+          type: string
+          format: uri
+          description: YouTube or Vimeo embed link (e.g. for documentary / commercial
+            reel).
+          maxLength: 200
+        is_featured:
+          type: boolean
+          title: Feature on Homepage
+        completion_date:
+          type: string
+          format: date
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - cover_image
+      - created_at
+      - division_display
+      - id
+      - slug
+      - summary_en
+      - title_en
+    ProjectMedia:
+      type: object
+      description: Serializer for project gallery items.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        media_type:
+          $ref: '#/components/schemas/ProjectMediaMediaTypeEnum'
+        image:
+          type: string
+          format: uri
+          nullable: true
+        video_url:
+          type: string
+          format: uri
+          maxLength: 200
+        caption_en:
+          type: string
+          title: Caption (English)
+          maxLength: 255
+        caption_so:
+          type: string
+          title: Caption (Somali)
+          maxLength: 255
+        display_order:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+      required:
+      - id
+    ProjectMediaMediaTypeEnum:
+      enum:
+      - image
+      - video
+      type: string
+      description: |-
+        * `image` - Photograph
+        * `video` - Video Link
+    SiteSettings:
+      type: object
+      description: Public serializer for global website configuration, branding, and
+        social links.
+      properties:
+        site_name_en:
+          type: string
+          title: Site Name (English)
+          maxLength: 150
+        site_name_so:
+          type: string
+          title: Site Name (Somali)
+          maxLength: 150
+        tagline_en:
+          type: string
+          title: Tagline (English)
+          maxLength: 255
+        tagline_so:
+          type: string
+          title: Tagline (Somali)
+          maxLength: 255
+        contact_email:
+          type: string
+          format: email
+          title: Official Contact Email
+          maxLength: 254
+        phone_number:
+          type: string
+          title: Contact Phone Number
+          maxLength: 50
+        address_en:
+          type: string
+          title: Office Address (English)
+          maxLength: 255
+        address_so:
+          type: string
+          title: Office Address (Somali)
+          maxLength: 255
+        facebook_url:
+          type: string
+          format: uri
+          maxLength: 200
+        youtube_url:
+          type: string
+          format: uri
+          maxLength: 200
+        instagram_url:
+          type: string
+          format: uri
+          maxLength: 200
+        tiktok_url:
+          type: string
+          format: uri
+          maxLength: 200
+        linkedin_url:
+          type: string
+          format: uri
+          maxLength: 200
+        whatsapp_number:
+          type: string
+          description: International format without spaces (e.g. +252634444444).
+          maxLength: 50
+        whatsapp_default_message:
+          type: string
+          maxLength: 200
+        google_maps_embed_url:
+          type: string
+          description: Google Maps iframe embed src URL for the Hargeisa office.
+        office_coordinates:
+          type: string
+          maxLength: 100
+        ga_measurement_id:
+          type: string
+          description: Google Analytics 4 Measurement ID (e.g. G-XXXXXXXXXX).
+          maxLength: 50
+        logo:
+          type: string
+          format: uri
+          nullable: true
+          title: Primary Logo
+        favicon:
+          type: string
+          format: uri
+          nullable: true
+        default_seo_title_en:
+          type: string
+          title: Default SEO Title (English)
+          maxLength: 150
+        default_seo_title_so:
+          type: string
+          title: Default SEO Title (Somali)
+          maxLength: 150
+        default_seo_description_en:
+          type: string
+          title: Default SEO Description (English)
+        default_seo_description_so:
+          type: string
+          title: Default SEO Description (Somali)
+    SlugEnum:
+      enum:
+      - home
+      - about
+      - media
+      - hub
+      - projects
+      - news
+      - gallery
+      - events
+      - team
+      - partners
+      - contact
+      type: string
+      description: |-
+        * `home` - Home
+        * `about` - About Us
+        * `media` - HIR Media
+        * `hub` - HIR Innovation Hub
+        * `projects` - Our Projects
+        * `news` - News & Insights
+        * `gallery` - Gallery
+        * `events` - Events
+        * `team` - Our Team
+        * `partners` - Partners
+        * `contact` - Contact Us
+    TeamMember:
+      type: object
+      description: Serializer for team member profiles.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Full Name
+          maxLength: 150
+        position_en:
+          type: string
+          title: Position (English)
+          maxLength: 150
+        position_so:
+          type: string
+          title: Position (Somali)
+          maxLength: 150
+        division:
+          $ref: '#/components/schemas/DivisionEnum'
+        division_display:
+          type: string
+          readOnly: true
+        bio_en:
+          type: string
+          title: Biography (English)
+        bio_so:
+          type: string
+          title: Biography (Somali)
+        photo:
+          type: string
+          format: uri
+          title: Profile Photo
+        display_order:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+      required:
+      - division_display
+      - id
+      - name
+      - photo
+      - position_en
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid

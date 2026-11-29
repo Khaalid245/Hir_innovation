@@ -1,0 +1,21 @@
+# Production Incident & Root Cause Analysis Ledger
+schema_version: 1
+project_id: "PROJ-[PROJECT-SLUG]-[YEAR]"
+last_updated: "YYYY-MM-DDTHH:MM:SSZ"
+author_role: "aief-devops-sre-engineer"
+
+incidents:
+  - incident_id: "INC-YYYYMMDD-01"
+    severity: "SEV-1" # SEV-1 | SEV-2 | SEV-3 | SEV-4
+    title: "Database connection pool exhaustion on API Gateway"
+    status: "RESOLVED" # ACTIVE | MITIGATING | RESOLVED | POST_MORTEM_COMPLETED
+    start_time: "YYYY-MM-DDTHH:MM:SSZ"
+    detected_time: "YYYY-MM-DDTHH:MM:SSZ"
+    mitigated_time: "YYYY-MM-DDTHH:MM:SSZ"
+    resolved_time: "YYYY-MM-DDTHH:MM:SSZ"
+    customer_impact: "504 Gateway Timeout on checkout requests for 18 minutes"
+    root_cause_summary: "Unindexed query in reports service locked connection pool under load"
+    mitigation_action: "Scaled connection pool and temporarily disabled batch report endpoint"
+    human_approval_obtained: true
+    remediation_task_id: "TASK-HOTFIX-001"
+    post_mortem_ref: "operations/post_mortems/INC-YYYYMMDD-01.md"

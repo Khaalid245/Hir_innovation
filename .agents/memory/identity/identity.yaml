@@ -1,0 +1,13 @@
+# Project Identity & Repository Binding
+project_id: "PROJ-[PROJECT-SLUG]-[YEAR]"
+project_uuid: "00000000-0000-0000-0000-000000000000"
+project_title: "Project Title"
+canonical_repo_uri: "git@github.com:org/repo.git"
+local_workspace_root: "."
+domain_classification: "web | mobile | api | backend | enterprise"
+primary_stakeholders:
+  project_owner: "Human Project Owner"
+  technical_director: "aief-engineering-director"
+created_at: "YYYY-MM-DDTHH:MM:SSZ"
+updated_at: "YYYY-MM-DDTHH:MM:SSZ"
+memory_version: 1

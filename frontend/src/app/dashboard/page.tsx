@@ -245,7 +245,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Main Workspace */}
-      <div className="flex-1 flex max-w-7xl w-full mx-auto">
+      <div className="flex-1 flex max-w-[1440px] w-full mx-auto">
         {/* Left Sidebar Navigation (Desktop Persistent + Mobile Drawer) */}
         <DashboardSidebar
           activeTab={activeTab}

@@ -72,36 +72,42 @@ export default function MessagesInboxTab({
   const unreadCount = messages.filter((m) => m.status === 'new').length;
 
   return (
-    <div className="space-y-6">
-      {/* Top Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 sm:p-8 rounded-hir-card border border-hir-cream shadow-2xs">
+    <div className="space-y-5">
+      {/* Friendly Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <span className="text-[10px] font-bold text-hir-neutral-dark uppercase tracking-[0.2em] block mb-1">
-            Institutional Communications &amp; Inquiry Dispatch
-          </span>
-          <h1 className="text-2xl font-serif font-bold text-hir-deep tracking-tight">
-            Contact Inquiries Inbox
-          </h1>
+          <div className="flex items-center space-x-2.5">
+            <h1 className="text-xl sm:text-2xl font-serif font-bold text-hir-deep tracking-tight">
+              Inquiries Inbox
+            </h1>
+            <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-hir-cream/70 text-hir-neutral-dark border border-hir-cream">
+              {messages.length} Total
+            </span>
+          </div>
           <p className="text-xs text-hir-neutral mt-0.5">
             Stakeholder proposals, media production requests, and public correspondence.
           </p>
         </div>
         <div className="flex items-center space-x-2">
-          <span className="px-3 py-1 rounded-full text-xs font-bold bg-hir-gold/15 text-hir-supporting border border-hir-gold/30">
-            {unreadCount} Unread Inquiry Submission{unreadCount === 1 ? '' : 's'}
+          <span className={`px-3 py-1 rounded-full text-xs font-bold ${
+            unreadCount > 0
+              ? 'bg-hir-gold text-[#1A1716] shadow-2xs'
+              : 'bg-hir-cream/60 text-hir-neutral'
+          }`}>
+            {unreadCount} Unread Message{unreadCount === 1 ? '' : 's'}
           </span>
         </div>
       </div>
 
       {/* Filter Tabs */}
-      <div className="bg-white p-4 rounded-hir-card border border-hir-cream flex flex-wrap items-center gap-2 shadow-2xs">
+      <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-hir-cream flex flex-wrap items-center gap-1.5 shadow-2xs">
         <button
           type="button"
           onClick={() => setFilterStatus('all')}
-          className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-hir-card text-xs font-semibold transition-all text-center ${
+          className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-center ${
             filterStatus === 'all'
-              ? 'bg-hir-deep text-white shadow-2xs'
-              : 'bg-white text-hir-charcoal border border-hir-cream hover:bg-hir-cream/40'
+              ? 'bg-hir-deep text-white shadow-xs'
+              : 'bg-hir-canvas text-hir-charcoal border border-hir-cream hover:bg-hir-cream/50'
           }`}
         >
           All Inquiries ({messages.length})
@@ -109,10 +115,10 @@ export default function MessagesInboxTab({
         <button
           type="button"
           onClick={() => setFilterStatus('new')}
-          className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-hir-card text-xs font-semibold transition-all text-center ${
+          className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-center ${
             filterStatus === 'new'
-              ? 'bg-hir-deep text-white shadow-2xs'
-              : 'bg-white text-hir-charcoal border border-hir-cream hover:bg-hir-cream/40'
+              ? 'bg-hir-deep text-white shadow-xs'
+              : 'bg-hir-canvas text-hir-charcoal border border-hir-cream hover:bg-hir-cream/50'
           }`}
         >
           New ({unreadCount})
@@ -120,10 +126,10 @@ export default function MessagesInboxTab({
         <button
           type="button"
           onClick={() => setFilterStatus('read')}
-          className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-hir-card text-xs font-semibold transition-all text-center ${
+          className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-center ${
             filterStatus === 'read'
-              ? 'bg-hir-deep text-white shadow-2xs'
-              : 'bg-white text-hir-charcoal border border-hir-cream hover:bg-hir-cream/40'
+              ? 'bg-hir-deep text-white shadow-xs'
+              : 'bg-hir-canvas text-hir-charcoal border border-hir-cream hover:bg-hir-cream/50'
           }`}
         >
           Read ({messages.filter((m) => m.status === 'read').length})
@@ -131,10 +137,10 @@ export default function MessagesInboxTab({
         <button
           type="button"
           onClick={() => setFilterStatus('archived')}
-          className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-hir-card text-xs font-semibold transition-all text-center ${
+          className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-center ${
             filterStatus === 'archived'
-              ? 'bg-hir-deep text-white shadow-2xs'
-              : 'bg-white text-hir-charcoal border border-hir-cream hover:bg-hir-cream/40'
+              ? 'bg-hir-deep text-white shadow-xs'
+              : 'bg-hir-canvas text-hir-charcoal border border-hir-cream hover:bg-hir-cream/50'
           }`}
         >
           Archived ({messages.filter((m) => m.status === 'archived').length})

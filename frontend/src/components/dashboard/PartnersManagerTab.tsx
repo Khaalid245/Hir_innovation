@@ -129,34 +129,34 @@ export default function PartnersManagerTab({
   };
 
   return (
-    <div className="space-y-6">
-      {/* Top Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 sm:p-8 rounded-hir-card border border-hir-cream shadow-2xs">
+    <div className="space-y-5">
+      {/* Friendly Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <span className="text-[10px] font-bold text-hir-neutral-dark uppercase tracking-[0.2em] block mb-1">
-            Institutional Alliances &amp; Sector Partners
-          </span>
-          <h1 className="text-2xl font-serif font-bold text-hir-deep tracking-tight">
-            Strategic Partners Manager
-          </h1>
+          <div className="flex items-center space-x-2.5">
+            <h1 className="text-xl sm:text-2xl font-serif font-bold text-hir-deep tracking-tight">
+              Strategic Partners
+            </h1>
+            <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-hir-cream/70 text-hir-neutral-dark border border-hir-cream">
+              {partners.length} Institutions
+            </span>
+          </div>
           <p className="text-xs text-hir-neutral mt-0.5">
-            Manage partner logos, sector affiliations, and control visibility on the interactive homepage strip.
+            Manage partner logos, sector affiliations, and featured homepage strip visibility.
           </p>
         </div>
         <button
           type="button"
           onClick={openCreateModal}
-          className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-hir-card bg-hir-deep hover:bg-hir-supporting text-white text-xs font-semibold shadow-sm transition-all"
+          className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl bg-hir-deep hover:bg-hir-supporting text-white text-xs font-semibold shadow-xs transition-all"
         >
-          <svg className="w-4 h-4 text-hir-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-          </svg>
-          <span>Add New Partner</span>
+          <span className="text-hir-gold-light text-base leading-none font-bold">+</span>
+          <span>Add Partner</span>
         </button>
       </div>
 
       {/* Partners Table */}
-      <div className="bg-white rounded-hir-card border border-hir-cream shadow-2xs overflow-hidden">
+      <div className="bg-white rounded-2xl border border-hir-cream shadow-2xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs text-hir-charcoal">
             <thead className="bg-hir-cream/40 border-b border-hir-cream text-hir-neutral-dark font-bold uppercase tracking-[0.1em] text-[10px]">

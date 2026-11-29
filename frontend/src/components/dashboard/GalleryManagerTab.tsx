@@ -174,18 +174,20 @@ export default function GalleryManagerTab({
   };
 
   return (
-    <div className="space-y-6">
-      {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 sm:p-8 rounded-hir-card border border-hir-cream shadow-2xs">
+    <div className="space-y-5">
+      {/* Friendly Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <span className="text-[10px] font-bold text-hir-neutral-dark uppercase tracking-[0.2em] block mb-1">
-            Visual Heritage &amp; Media Documentation
-          </span>
-          <h1 className="text-2xl font-serif font-bold text-hir-deep tracking-tight">
-            Photo Albums &amp; Galleries
-          </h1>
+          <div className="flex items-center space-x-2.5">
+            <h1 className="text-xl sm:text-2xl font-serif font-bold text-hir-deep tracking-tight">
+              Photo &amp; Media Albums
+            </h1>
+            <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-hir-cream/70 text-hir-neutral-dark border border-hir-cream">
+              {albums.length} Albums
+            </span>
+          </div>
           <p className="text-xs text-hir-neutral mt-0.5">
-            Organize event picture collections, manage photo sets, and batch-upload 10+ photos at once into an album.
+            Organize event picture collections, manage photo sets, and batch-upload photos into albums.
           </p>
         </div>
         <button
@@ -199,26 +201,24 @@ export default function GalleryManagerTab({
             setAlbumError(null);
             setIsAlbumModalOpen(true);
           }}
-          className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-hir-card bg-hir-deep hover:bg-hir-supporting text-white text-xs font-semibold shadow-sm transition-all"
+          className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl bg-hir-deep hover:bg-hir-supporting text-white text-xs font-semibold shadow-xs transition-all"
         >
-          <svg className="w-4 h-4 text-hir-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-          </svg>
-          <span>Create New Album</span>
+          <span className="text-hir-gold-light text-base leading-none font-bold">+</span>
+          <span>New Album</span>
         </button>
       </div>
 
       {/* Album Selector Tabs */}
-      <div className="bg-white p-5 rounded-hir-card border border-hir-cream shadow-2xs">
+      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-hir-cream shadow-2xs">
         <div className="flex items-center justify-between mb-3 border-b border-hir-cream pb-2.5">
-          <span className="text-[10px] font-bold text-hir-neutral-dark uppercase tracking-wider">
-            Select Active Album / Category:
+          <span className="text-xs font-bold text-hir-neutral-dark">
+            Select Active Album:
           </span>
           <span className="text-[11px] text-hir-neutral font-medium">
-            Total {albums.length} Albums Available
+            {albums.length} Total Collections
           </span>
         </div>
-        <div className="flex flex-wrap gap-2 pt-1">
+        <div className="flex flex-wrap gap-2 pt-0.5">
           {albums.map((album) => {
             const isSelected = activeAlbum?.id === album.id;
             return (
@@ -226,15 +226,15 @@ export default function GalleryManagerTab({
                 key={album.id}
                 type="button"
                 onClick={() => setSelectedAlbumId(album.id)}
-                className={`px-3.5 py-2 rounded-hir-card text-xs font-semibold transition-all flex items-center space-x-2.5 ${
+                className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center space-x-2 ${
                   isSelected
-                    ? 'bg-hir-deep text-white shadow-2xs'
-                    : 'bg-white text-hir-charcoal hover:bg-hir-cream/40 border border-hir-cream'
+                    ? 'bg-hir-deep text-white shadow-xs'
+                    : 'bg-hir-canvas text-hir-charcoal hover:bg-hir-cream/50 border border-hir-cream'
                 }`}
               >
                 <span>{album.name_en}</span>
-                <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
-                  isSelected ? 'bg-hir-gold text-[#1A1716]' : 'bg-hir-cream/60 text-hir-neutral'
+                <span className={`text-[10px] px-2 py-0.2 rounded-full font-bold ${
+                  isSelected ? 'bg-hir-gold text-[#1A1716]' : 'bg-hir-cream/80 text-hir-neutral'
                 }`}>
                   {album.item_count ?? 0}
                 </span>

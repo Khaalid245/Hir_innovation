@@ -106,37 +106,39 @@ export default function SiteSettingsTab({
   };
 
   return (
-    <div className="space-y-6">
-      {/* Top Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 sm:p-8 rounded-hir-card border border-hir-cream shadow-2xs">
+    <div className="space-y-5">
+      {/* Friendly Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <span className="text-[10px] font-bold text-hir-neutral-dark uppercase tracking-[0.2em] block mb-1">
-            Platform Configuration &amp; Metadata
-          </span>
-          <h1 className="text-2xl font-serif font-bold text-hir-deep tracking-tight">
-            Global Site Settings
-          </h1>
+          <div className="flex items-center space-x-2.5">
+            <h1 className="text-xl sm:text-2xl font-serif font-bold text-hir-deep tracking-tight">
+              Global Site Settings
+            </h1>
+            <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-hir-cream/70 text-hir-neutral-dark border border-hir-cream">
+              Live Config
+            </span>
+          </div>
           <p className="text-xs text-hir-neutral mt-0.5">
-            Configure official brand contacts, the WhatsApp desk, five social platform channels, and bilingual taglines.
+            Configure official brand contacts, the WhatsApp desk, five social channels, and bilingual taglines.
           </p>
         </div>
       </div>
 
       <form onSubmit={handleSave} className="space-y-6">
         {successMsg && (
-          <div className="p-3.5 rounded-hir-card bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800">
+          <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800">
             ✓ {successMsg}
           </div>
         )}
         {errorMsg && (
-          <div className="p-3.5 rounded-hir-card bg-rose-50 border border-rose-200 text-xs text-rose-800">
+          <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800">
             {errorMsg}
           </div>
         )}
 
         {/* Section 1: Identity & Taglines */}
-        <div className="bg-white p-6 sm:p-8 rounded-hir-card border border-hir-cream shadow-2xs space-y-4">
-          <h2 className="text-xs font-bold text-hir-neutral-dark uppercase tracking-[0.2em] border-b border-hir-cream pb-2.5">
+        <div className="bg-white p-5 sm:p-7 rounded-2xl border border-hir-cream shadow-2xs space-y-4">
+          <h2 className="text-xs font-bold text-hir-neutral-dark uppercase tracking-wider border-b border-hir-cream pb-2.5">
             1. Corporate Identity &amp; Slogans
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -191,8 +193,8 @@ export default function SiteSettingsTab({
         </div>
 
         {/* Section 2: Contact Channels & Office Address */}
-        <div className="bg-white p-6 sm:p-8 rounded-hir-card border border-hir-cream shadow-2xs space-y-4">
-          <h2 className="text-xs font-bold text-hir-neutral-dark uppercase tracking-[0.2em] border-b border-hir-cream pb-2.5">
+        <div className="bg-white p-5 sm:p-7 rounded-2xl border border-hir-cream shadow-2xs space-y-4">
+          <h2 className="text-xs font-bold text-hir-neutral-dark uppercase tracking-wider border-b border-hir-cream pb-2.5">
             2. Contact Channels &amp; Office Coordinates
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -247,8 +249,8 @@ export default function SiteSettingsTab({
         </div>
 
         {/* Section 3: WhatsApp Direct Hotline */}
-        <div className="bg-white p-6 sm:p-8 rounded-hir-card border border-hir-cream shadow-2xs space-y-4">
-          <h2 className="text-xs font-bold text-hir-neutral-dark uppercase tracking-[0.2em] border-b border-hir-cream pb-2.5">
+        <div className="bg-white p-5 sm:p-7 rounded-2xl border border-hir-cream shadow-2xs space-y-4">
+          <h2 className="text-xs font-bold text-hir-neutral-dark uppercase tracking-wider border-b border-hir-cream pb-2.5">
             3. WhatsApp Direct Hotline
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -279,8 +281,8 @@ export default function SiteSettingsTab({
         </div>
 
         {/* Section 4: Required 5 Social Platforms */}
-        <div className="bg-white p-6 sm:p-8 rounded-hir-card border border-hir-cream shadow-2xs space-y-4">
-          <h2 className="text-xs font-bold text-hir-neutral-dark uppercase tracking-[0.2em] border-b border-hir-cream pb-2.5">
+        <div className="bg-white p-5 sm:p-7 rounded-2xl border border-hir-cream shadow-2xs space-y-4">
+          <h2 className="text-xs font-bold text-hir-neutral-dark uppercase tracking-wider border-b border-hir-cream pb-2.5">
             4. Social Channels
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

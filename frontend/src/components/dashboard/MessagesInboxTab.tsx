@@ -89,11 +89,10 @@ export default function MessagesInboxTab({
           </p>
         </div>
         <div className="flex items-center space-x-2">
-          <span className={`px-3 py-1 rounded-full text-xs font-bold ${
-            unreadCount > 0
+          <span className={`px-3 py-1 rounded-full text-xs font-bold ${unreadCount > 0
               ? 'bg-hir-gold text-[#1A1716] shadow-2xs'
               : 'bg-hir-cream/60 text-hir-neutral'
-          }`}>
+            }`}>
             {unreadCount} Unread Message{unreadCount === 1 ? '' : 's'}
           </span>
         </div>
@@ -104,44 +103,40 @@ export default function MessagesInboxTab({
         <button
           type="button"
           onClick={() => setFilterStatus('all')}
-          className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-center ${
-            filterStatus === 'all'
+          className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-center ${filterStatus === 'all'
               ? 'bg-hir-deep text-white shadow-xs'
               : 'bg-hir-canvas text-hir-charcoal border border-hir-cream hover:bg-hir-cream/50'
-          }`}
+            }`}
         >
           All Inquiries ({messages.length})
         </button>
         <button
           type="button"
           onClick={() => setFilterStatus('new')}
-          className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-center ${
-            filterStatus === 'new'
+          className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-center ${filterStatus === 'new'
               ? 'bg-hir-deep text-white shadow-xs'
               : 'bg-hir-canvas text-hir-charcoal border border-hir-cream hover:bg-hir-cream/50'
-          }`}
+            }`}
         >
           New ({unreadCount})
         </button>
         <button
           type="button"
           onClick={() => setFilterStatus('read')}
-          className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-center ${
-            filterStatus === 'read'
+          className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-center ${filterStatus === 'read'
               ? 'bg-hir-deep text-white shadow-xs'
               : 'bg-hir-canvas text-hir-charcoal border border-hir-cream hover:bg-hir-cream/50'
-          }`}
+            }`}
         >
           Read ({messages.filter((m) => m.status === 'read').length})
         </button>
         <button
           type="button"
           onClick={() => setFilterStatus('archived')}
-          className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-center ${
-            filterStatus === 'archived'
+          className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-center ${filterStatus === 'archived'
               ? 'bg-hir-deep text-white shadow-xs'
               : 'bg-hir-canvas text-hir-charcoal border border-hir-cream hover:bg-hir-cream/50'
-          }`}
+            }`}
         >
           Archived ({messages.filter((m) => m.status === 'archived').length})
         </button>
@@ -163,11 +158,10 @@ export default function MessagesInboxTab({
                 <div
                   key={msg.id}
                   onClick={() => setSelectedMessage(msg)}
-                  className={`p-4 cursor-pointer transition-colors ${
-                    isSelected
+                  className={`p-4 cursor-pointer transition-colors ${isSelected
                       ? 'bg-hir-cream/40 border-l-4 border-l-hir-gold'
                       : 'hover:bg-hir-cream/20'
-                  }`}
+                    }`}
                 >
                   <div className="flex items-center justify-between mb-1">
                     <span className={`text-xs font-bold ${isNew ? 'text-hir-deep' : 'text-hir-charcoal'}`}>
@@ -184,9 +178,8 @@ export default function MessagesInboxTab({
                     {msg.message}
                   </p>
                   <div className="mt-2 flex items-center justify-between">
-                    <span className={`text-[9px] px-2 py-0.5 rounded-full font-bold uppercase ${
-                      isNew ? 'bg-hir-gold/20 text-hir-deep border border-hir-gold/30' : 'bg-hir-cream/60 text-hir-neutral'
-                    }`}>
+                    <span className={`text-[9px] px-2 py-0.5 rounded-full font-bold uppercase ${isNew ? 'bg-hir-gold/20 text-hir-deep border border-hir-gold/30' : 'bg-hir-cream/60 text-hir-neutral'
+                      }`}>
                       {msg.status}
                     </span>
                     <span className="text-[10px] text-hir-neutral font-mono truncate max-w-[140px]">
@@ -216,9 +209,8 @@ export default function MessagesInboxTab({
                     )}
                   </div>
                 </div>
-                <span className={`text-xs px-2.5 py-1 rounded-full font-bold uppercase ${
-                  selectedMessage.status === 'new' ? 'bg-hir-gold/20 text-hir-deep border border-hir-gold/40' : 'bg-hir-cream/60 text-hir-neutral'
-                }`}>
+                <span className={`text-xs px-2.5 py-1 rounded-full font-bold uppercase ${selectedMessage.status === 'new' ? 'bg-hir-gold/20 text-hir-deep border border-hir-gold/40' : 'bg-hir-cream/60 text-hir-neutral'
+                  }`}>
                   {selectedMessage.status}
                 </span>
               </div>

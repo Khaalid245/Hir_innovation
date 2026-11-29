@@ -1,6 +1,8 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
+import { AuthUser } from '@/lib/types';
 
 export type DashboardTab =
   | 'overview'
@@ -19,6 +21,8 @@ interface DashboardSidebarProps {
   unreadMessagesCount: number;
   mobileOpen?: boolean;
   onCloseMobile?: () => void;
+  user?: AuthUser | null;
+  onLogout?: () => void;
 }
 
 interface NavItem {
@@ -39,6 +43,8 @@ export default function DashboardSidebar({
   unreadMessagesCount,
   mobileOpen,
   onCloseMobile,
+  user,
+  onLogout,
 }: DashboardSidebarProps) {
   const navGroups: NavGroup[] = [
     {
@@ -201,8 +207,33 @@ export default function DashboardSidebar({
       </div>
 
       {/* Footer Branding Info */}
-      <div className="p-3.5 border-t border-hir-cream bg-hir-canvas/60">
-        <div className="flex items-center justify-between text-[11px] text-hir-neutral">
+      <div className="p-3.5 border-t border-hir-cream bg-hir-canvas/60 space-y-2">
+        {onLogout && (
+          <div className="md:hidden flex flex-col space-y-1.5 pt-1">
+            <Link
+              href="/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full py-2 px-3 rounded-xl text-xs font-semibold bg-white border border-hir-cream text-hir-charcoal hover:text-hir-deep flex items-center justify-between shadow-2xs"
+            >
+              <span>View Live Website</span>
+              <svg className="w-3.5 h-3.5 text-hir-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+            </Link>
+            <button
+              type="button"
+              onClick={onLogout}
+              className="w-full py-2 px-3 rounded-xl text-xs font-semibold bg-white border border-hir-cream text-red-700 hover:bg-red-50 flex items-center justify-between shadow-2xs"
+            >
+              <span>Sign Out of CMS</span>
+              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+              </svg>
+            </button>
+          </div>
+        )}
+        <div className="flex items-center justify-between text-[11px] text-hir-neutral pt-1">
           <div>
             <p className="font-serif font-bold text-hir-deep">HIR Media &amp; Hub</p>
             <p className="text-[10px] text-hir-neutral-dark font-medium">Control Center</p>
@@ -222,23 +253,39 @@ export default function DashboardSidebar({
         <div className="fixed inset-0 z-50 md:hidden flex">
           {/* Backdrop */}
           <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
+            className="fixed inset-0 bg-hir-deep/50 backdrop-blur-xs transition-opacity"
             onClick={onCloseMobile}
             aria-hidden="true"
           />
 
           {/* Drawer Panel */}
-          <aside className="relative w-72 max-w-[85vw] bg-white border-r border-hir-cream flex flex-col h-full shadow-2xl z-10 animate-in slide-in-from-left duration-200">
+          <aside className="relative w-76 max-w-[85vw] bg-white border-r border-hir-cream flex flex-col h-full shadow-2xl z-10 animate-in slide-in-from-left duration-200">
             {/* Drawer Header */}
-            <div className="p-4 border-b border-hir-cream flex items-center justify-between bg-hir-canvas/50">
-              <div className="flex flex-col">
-                <span className="font-serif text-lg font-bold text-hir-deep">HIR Management</span>
-                <span className="text-[9px] text-hir-neutral-dark uppercase tracking-widest font-semibold">CMS Navigation</span>
-              </div>
+            <div className="p-4 border-b border-hir-cream flex items-center justify-between bg-hir-canvas/80">
+              {user ? (
+                <div className="flex items-center space-x-2.5 min-w-0">
+                  <div className="w-9 h-9 rounded-full bg-hir-deep text-hir-gold-light border border-hir-gold/40 flex items-center justify-center text-xs font-bold uppercase shadow-2xs flex-shrink-0 ring-2 ring-hir-gold/20">
+                    {user.username.slice(0, 1)}
+                  </div>
+                  <div className="min-w-0">
+                    <span className="text-xs font-bold text-hir-deep block truncate">
+                      {user.username}
+                    </span>
+                    <span className="text-[10px] text-hir-neutral-dark font-semibold uppercase tracking-wider block">
+                      {user.is_superuser ? 'Super Admin' : 'Editor'}
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex flex-col">
+                  <span className="font-serif text-lg font-bold text-hir-deep">HIR Management</span>
+                  <span className="text-[9px] text-hir-neutral-dark uppercase tracking-widest font-semibold">CMS Navigation</span>
+                </div>
+              )}
               <button
                 type="button"
                 onClick={onCloseMobile}
-                className="p-1.5 rounded-hir-card text-hir-neutral hover:text-hir-deep hover:bg-hir-cream/50 transition-colors"
+                className="p-1.5 rounded-xl text-hir-neutral hover:text-hir-deep hover:bg-hir-cream/50 transition-colors"
                 aria-label="Close menu"
               >
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

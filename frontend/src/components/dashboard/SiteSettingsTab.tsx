@@ -95,10 +95,11 @@ export default function SiteSettingsTab({
         throw new Error('Failed to update settings.');
       }
 
-      setSuccessMsg('Global website settings saved successfully!');
+      setSuccessMsg('Global corporate settings updated successfully!');
       onRefresh();
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Error updating settings.');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Error updating settings.';
+      setErrorMsg(msg);
     } finally {
       setSaving(false);
     }
@@ -107,232 +108,235 @@ export default function SiteSettingsTab({
   return (
     <div className="space-y-6">
       {/* Top Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl border border-hir-sand/60 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 sm:p-8 rounded-hir-card border border-hir-cream shadow-2xs">
         <div>
-          <h1 className="text-xl font-extrabold text-hir-charcoal tracking-tight">
-            Organization & Global Site Settings
+          <span className="text-[10px] font-bold text-hir-neutral-dark uppercase tracking-[0.2em] block mb-1">
+            Platform Configuration &amp; Metadata
+          </span>
+          <h1 className="text-2xl font-serif font-bold text-hir-deep tracking-tight">
+            Global Site Settings
           </h1>
-          <p className="text-xs text-hir-slate mt-0.5">
-            Configure official contact details, social media platform links, WhatsApp hotline, and corporate taglines.
+          <p className="text-xs text-hir-neutral mt-0.5">
+            Configure official brand contacts, the WhatsApp desk, five social platform channels, and bilingual taglines.
           </p>
         </div>
       </div>
 
       <form onSubmit={handleSave} className="space-y-6">
         {successMsg && (
-          <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800">
+          <div className="p-3.5 rounded-hir-card bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800">
             ✓ {successMsg}
           </div>
         )}
         {errorMsg && (
-          <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700">
+          <div className="p-3.5 rounded-hir-card bg-rose-50 border border-rose-200 text-xs text-rose-800">
             {errorMsg}
           </div>
         )}
 
         {/* Section 1: Identity & Taglines */}
-        <div className="bg-white p-6 rounded-2xl border border-hir-sand/60 shadow-sm space-y-4">
-          <h2 className="text-sm font-bold text-hir-charcoal uppercase tracking-wider border-b border-hir-sand/40 pb-2">
-            1. Corporate Identity & Taglines
+        <div className="bg-white p-6 sm:p-8 rounded-hir-card border border-hir-cream shadow-2xs space-y-4">
+          <h2 className="text-xs font-bold text-hir-neutral-dark uppercase tracking-[0.2em] border-b border-hir-cream pb-2.5">
+            1. Corporate Identity &amp; Slogans
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-hir-charcoal mb-1">
+              <label className="block text-[11px] font-bold text-hir-neutral-dark uppercase tracking-wider mb-1">
                 Site Name (English)
               </label>
               <input
                 type="text"
                 value={siteNameEn}
                 onChange={(e) => setSiteNameEn(e.target.value)}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-hir-sand"
+                className="w-full px-3 py-2 text-xs rounded-hir-card border border-hir-cream focus:border-hir-gold focus:ring-1 focus:ring-hir-gold"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-hir-charcoal mb-1">
+              <label className="block text-[11px] font-bold text-hir-neutral-dark uppercase tracking-wider mb-1">
                 Site Name (Somali)
               </label>
               <input
                 type="text"
                 value={siteNameSo}
                 onChange={(e) => setSiteNameSo(e.target.value)}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-hir-sand"
+                className="w-full px-3 py-2 text-xs rounded-hir-card border border-hir-cream focus:border-hir-gold focus:ring-1 focus:ring-hir-gold"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-hir-charcoal mb-1">
+              <label className="block text-[11px] font-bold text-hir-neutral-dark uppercase tracking-wider mb-1">
                 Official Tagline (English)
               </label>
               <input
                 type="text"
                 value={taglineEn}
                 onChange={(e) => setTaglineEn(e.target.value)}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-hir-sand"
+                className="w-full px-3 py-2 text-xs rounded-hir-card border border-hir-cream focus:border-hir-gold focus:ring-1 focus:ring-hir-gold"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-hir-charcoal mb-1">
+              <label className="block text-[11px] font-bold text-hir-neutral-dark uppercase tracking-wider mb-1">
                 Official Tagline (Somali)
               </label>
               <input
                 type="text"
                 value={taglineSo}
                 onChange={(e) => setTaglineSo(e.target.value)}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-hir-sand"
+                className="w-full px-3 py-2 text-xs rounded-hir-card border border-hir-cream focus:border-hir-gold focus:ring-1 focus:ring-hir-gold"
               />
             </div>
           </div>
         </div>
 
-        {/* Section 2: Contact & Physical Office */}
-        <div className="bg-white p-6 rounded-2xl border border-hir-sand/60 shadow-sm space-y-4">
-          <h2 className="text-sm font-bold text-hir-charcoal uppercase tracking-wider border-b border-hir-sand/40 pb-2">
-            2. Contact Channels & Office Address
+        {/* Section 2: Contact Channels & Office Address */}
+        <div className="bg-white p-6 sm:p-8 rounded-hir-card border border-hir-cream shadow-2xs space-y-4">
+          <h2 className="text-xs font-bold text-hir-neutral-dark uppercase tracking-[0.2em] border-b border-hir-cream pb-2.5">
+            2. Contact Channels &amp; Office Coordinates
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-hir-charcoal mb-1">
+              <label className="block text-[11px] font-bold text-hir-neutral-dark uppercase tracking-wider mb-1">
                 Official Contact Email
               </label>
               <input
                 type="email"
                 value={contactEmail}
                 onChange={(e) => setContactEmail(e.target.value)}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-hir-sand"
+                className="w-full px-3 py-2 text-xs rounded-hir-card border border-hir-cream focus:border-hir-gold focus:ring-1 focus:ring-hir-gold font-mono"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-hir-charcoal mb-1">
+              <label className="block text-[11px] font-bold text-hir-neutral-dark uppercase tracking-wider mb-1">
                 Contact Phone Number
               </label>
               <input
                 type="text"
                 value={phoneNumber}
                 onChange={(e) => setPhoneNumber(e.target.value)}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-hir-sand"
+                className="w-full px-3 py-2 text-xs rounded-hir-card border border-hir-cream focus:border-hir-gold focus:ring-1 focus:ring-hir-gold font-mono"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-hir-charcoal mb-1">
+              <label className="block text-[11px] font-bold text-hir-neutral-dark uppercase tracking-wider mb-1">
                 Office Address (English)
               </label>
               <input
                 type="text"
                 value={addressEn}
                 onChange={(e) => setAddressEn(e.target.value)}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-hir-sand"
+                className="w-full px-3 py-2 text-xs rounded-hir-card border border-hir-cream focus:border-hir-gold focus:ring-1 focus:ring-hir-gold"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-hir-charcoal mb-1">
+              <label className="block text-[11px] font-bold text-hir-neutral-dark uppercase tracking-wider mb-1">
                 Office Address (Somali)
               </label>
               <input
                 type="text"
                 value={addressSo}
                 onChange={(e) => setAddressSo(e.target.value)}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-hir-sand"
+                className="w-full px-3 py-2 text-xs rounded-hir-card border border-hir-cream focus:border-hir-gold focus:ring-1 focus:ring-hir-gold"
               />
             </div>
           </div>
         </div>
 
-        {/* Section 3: WhatsApp Integration */}
-        <div className="bg-white p-6 rounded-2xl border border-hir-sand/60 shadow-sm space-y-4">
-          <h2 className="text-sm font-bold text-hir-charcoal uppercase tracking-wider border-b border-hir-sand/40 pb-2">
+        {/* Section 3: WhatsApp Direct Hotline */}
+        <div className="bg-white p-6 sm:p-8 rounded-hir-card border border-hir-cream shadow-2xs space-y-4">
+          <h2 className="text-xs font-bold text-hir-neutral-dark uppercase tracking-[0.2em] border-b border-hir-cream pb-2.5">
             3. WhatsApp Direct Hotline
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-hir-charcoal mb-1">
+              <label className="block text-[11px] font-bold text-hir-neutral-dark uppercase tracking-wider mb-1">
                 WhatsApp Phone Number (E.164 without spaces)
               </label>
               <input
                 type="text"
                 value={whatsappNumber}
                 onChange={(e) => setWhatsappNumber(e.target.value)}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-hir-sand font-mono"
+                className="w-full px-3 py-2 text-xs rounded-hir-card border border-hir-cream focus:border-hir-gold font-mono"
                 placeholder="+252630000000"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-hir-charcoal mb-1">
-                Default Inquiry Message
+              <label className="block text-[11px] font-bold text-hir-neutral-dark uppercase tracking-wider mb-1">
+                Default Inbound Message
               </label>
               <input
                 type="text"
                 value={whatsappDefaultMessage}
                 onChange={(e) => setWhatsappDefaultMessage(e.target.value)}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-hir-sand"
+                className="w-full px-3 py-2 text-xs rounded-hir-card border border-hir-cream focus:border-hir-gold"
               />
             </div>
           </div>
         </div>
 
         {/* Section 4: Required 5 Social Platforms */}
-        <div className="bg-white p-6 rounded-2xl border border-hir-sand/60 shadow-sm space-y-4">
-          <h2 className="text-sm font-bold text-hir-charcoal uppercase tracking-wider border-b border-hir-sand/40 pb-2">
-            4. Social Media Platform Channels
+        <div className="bg-white p-6 sm:p-8 rounded-hir-card border border-hir-cream shadow-2xs space-y-4">
+          <h2 className="text-xs font-bold text-hir-neutral-dark uppercase tracking-[0.2em] border-b border-hir-cream pb-2.5">
+            4. Social Channels
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-bold text-hir-charcoal mb-1">
+              <label className="block text-[11px] font-bold text-hir-neutral-dark uppercase tracking-wider mb-1">
                 Facebook URL
               </label>
               <input
                 type="url"
                 value={facebookUrl}
                 onChange={(e) => setFacebookUrl(e.target.value)}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-hir-sand"
+                className="w-full px-3 py-2 text-xs rounded-hir-card border border-hir-cream focus:border-hir-gold font-mono"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-hir-charcoal mb-1">
+              <label className="block text-[11px] font-bold text-hir-neutral-dark uppercase tracking-wider mb-1">
                 YouTube URL
               </label>
               <input
                 type="url"
                 value={youtubeUrl}
                 onChange={(e) => setYoutubeUrl(e.target.value)}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-hir-sand"
+                className="w-full px-3 py-2 text-xs rounded-hir-card border border-hir-cream focus:border-hir-gold font-mono"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-hir-charcoal mb-1">
+              <label className="block text-[11px] font-bold text-hir-neutral-dark uppercase tracking-wider mb-1">
                 Instagram URL
               </label>
               <input
                 type="url"
                 value={instagramUrl}
                 onChange={(e) => setInstagramUrl(e.target.value)}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-hir-sand"
+                className="w-full px-3 py-2 text-xs rounded-hir-card border border-hir-cream focus:border-hir-gold font-mono"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-hir-charcoal mb-1">
+              <label className="block text-[11px] font-bold text-hir-neutral-dark uppercase tracking-wider mb-1">
                 TikTok URL
               </label>
               <input
                 type="url"
                 value={tiktokUrl}
                 onChange={(e) => setTiktokUrl(e.target.value)}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-hir-sand"
+                className="w-full px-3 py-2 text-xs rounded-hir-card border border-hir-cream focus:border-hir-gold font-mono"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-hir-charcoal mb-1">
+              <label className="block text-[11px] font-bold text-hir-neutral-dark uppercase tracking-wider mb-1">
                 LinkedIn URL
               </label>
               <input
                 type="url"
                 value={linkedinUrl}
                 onChange={(e) => setLinkedinUrl(e.target.value)}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-hir-sand"
+                className="w-full px-3 py-2 text-xs rounded-hir-card border border-hir-cream focus:border-hir-gold font-mono"
               />
             </div>
           </div>
@@ -343,9 +347,9 @@ export default function SiteSettingsTab({
           <button
             type="submit"
             disabled={saving}
-            className="px-6 py-3 rounded-xl text-xs font-bold bg-hir-blue text-white shadow-lg hover:bg-hir-blue/90 disabled:opacity-50 transition-all flex items-center space-x-2"
+            className="px-6 py-2.5 rounded-hir-card text-xs font-semibold bg-hir-deep text-white shadow-sm hover:bg-hir-supporting disabled:opacity-50 transition-all flex items-center space-x-2"
           >
-            <span>{saving ? 'Updating Settings...' : 'Save Global Settings'}</span>
+            <span>{saving ? 'Updating...' : 'Save Corporate Settings'}</span>
           </button>
         </div>
       </form>

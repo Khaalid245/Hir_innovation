@@ -69,56 +69,61 @@ export default function MessagesInboxTab({
     return m.status === filterStatus;
   });
 
+  const unreadCount = messages.filter((m) => m.status === 'new').length;
+
   return (
     <div className="space-y-6">
       {/* Top Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl border border-hir-sand/60 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 sm:p-8 rounded-hir-card border border-hir-cream shadow-2xs">
         <div>
-          <h1 className="text-xl font-extrabold text-hir-charcoal tracking-tight">
-            Contact Inquiries & Communications Inbox
+          <span className="text-[10px] font-bold text-hir-neutral-dark uppercase tracking-[0.2em] block mb-1">
+            Institutional Communications &amp; Inquiry Dispatch
+          </span>
+          <h1 className="text-2xl font-serif font-bold text-hir-deep tracking-tight">
+            Contact Inquiries Inbox
           </h1>
-          <p className="text-xs text-hir-slate mt-0.5">
-            Stakeholder inquiries, production proposals, partnership requests, and media booking forms.
+          <p className="text-xs text-hir-neutral mt-0.5">
+            Stakeholder proposals, media production requests, and public correspondence.
           </p>
         </div>
         <div className="flex items-center space-x-2">
-          <span className="px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700">
-            {messages.filter((m) => m.status === 'new').length} Unread Messages
+          <span className="px-3 py-1 rounded-full text-xs font-bold bg-hir-gold/15 text-hir-supporting border border-hir-gold/30">
+            {unreadCount} Unread Inquiry Submission{unreadCount === 1 ? '' : 's'}
           </span>
         </div>
       </div>
 
       {/* Filter Tabs */}
-      <div className="bg-white p-4 rounded-xl border border-hir-sand/60 flex items-center space-x-2">
+      <div className="bg-white p-4 rounded-hir-card border border-hir-cream flex items-center space-x-2 shadow-2xs">
         <button
           type="button"
           onClick={() => setFilterStatus('all')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+          className={`px-3.5 py-1.5 rounded-hir-card text-xs font-semibold transition-all ${
             filterStatus === 'all'
-              ? 'bg-hir-blue text-white'
-              : 'bg-hir-canvas text-hir-charcoal hover:bg-hir-sand/40'
+              ? 'bg-hir-deep text-white shadow-2xs'
+              : 'bg-white text-hir-charcoal border border-hir-cream hover:bg-hir-cream/40'
           }`}
         >
-          All ({messages.length})
+          All Inquiries ({messages.length})
         </button>
         <button
           type="button"
           onClick={() => setFilterStatus('new')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+          className={`px-3.5 py-1.5 rounded-hir-card text-xs font-semibold transition-all ${
             filterStatus === 'new'
-              ? 'bg-rose-600 text-white'
-              : 'bg-hir-canvas text-hir-charcoal hover:bg-hir-sand/40'
+              ? 'bg-hir-deep text-white shadow-2xs'
+              : 'bg-white text-hir-charcoal border border-hir-cream hover:bg-hir-cream/40'
           }`}
         >
-          New / Unread ({messages.filter((m) => m.status === 'new').length})
+          New / Unread ({unreadCount})
         </button>
         <button
           type="button"
           onClick={() => setFilterStatus('read')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+          className={`px-3.5 py-1.5 rounded-hir-card text-xs font-semibold transition-all ${
             filterStatus === 'read'
-              ? 'bg-hir-blue text-white'
-              : 'bg-hir-canvas text-hir-charcoal hover:bg-hir-sand/40'
+              ? 'bg-hir-deep text-white shadow-2xs'
+              : 'bg-white text-hir-charcoal border border-hir-cream hover:bg-hir-cream/40'
           }`}
         >
           Read ({messages.filter((m) => m.status === 'read').length})
@@ -126,22 +131,22 @@ export default function MessagesInboxTab({
         <button
           type="button"
           onClick={() => setFilterStatus('archived')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+          className={`px-3.5 py-1.5 rounded-hir-card text-xs font-semibold transition-all ${
             filterStatus === 'archived'
-              ? 'bg-hir-blue text-white'
-              : 'bg-hir-canvas text-hir-charcoal hover:bg-hir-sand/40'
+              ? 'bg-hir-deep text-white shadow-2xs'
+              : 'bg-white text-hir-charcoal border border-hir-cream hover:bg-hir-cream/40'
           }`}
         >
           Archived ({messages.filter((m) => m.status === 'archived').length})
         </button>
       </div>
 
-      {/* Messages Table & Detail View */}
+      {/* Messages Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Messages List */}
-        <div className="lg:col-span-5 bg-white rounded-2xl border border-hir-sand/60 shadow-sm overflow-hidden divide-y divide-hir-sand/30">
+        <div className="lg:col-span-5 bg-white rounded-hir-card border border-hir-cream shadow-2xs overflow-hidden divide-y divide-hir-cream/60">
           {filteredMessages.length === 0 ? (
-            <div className="p-12 text-center text-xs text-hir-slate">
+            <div className="p-12 text-center text-xs text-hir-neutral">
               No messages found in this folder.
             </div>
           ) : (
@@ -154,31 +159,31 @@ export default function MessagesInboxTab({
                   onClick={() => setSelectedMessage(msg)}
                   className={`p-4 cursor-pointer transition-colors ${
                     isSelected
-                      ? 'bg-blue-50/70 border-l-4 border-hir-blue'
-                      : 'hover:bg-hir-sand/15'
+                      ? 'bg-hir-cream/40 border-l-4 border-l-hir-gold'
+                      : 'hover:bg-hir-cream/20'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1">
-                    <span className={`text-xs font-bold ${isNew ? 'text-hir-blue' : 'text-hir-charcoal'}`}>
+                    <span className={`text-xs font-bold ${isNew ? 'text-hir-deep' : 'text-hir-charcoal'}`}>
                       {msg.name}
                     </span>
-                    <span className="text-[10px] text-hir-slate">
+                    <span className="text-[10px] text-hir-neutral font-mono">
                       {msg.created_at ? new Date(msg.created_at).toLocaleDateString() : ''}
                     </span>
                   </div>
-                  <p className="text-xs font-medium text-hir-charcoal truncate">
+                  <p className="text-xs font-semibold text-hir-charcoal truncate">
                     {msg.subject}
                   </p>
-                  <p className="text-[11px] text-hir-slate truncate mt-0.5">
+                  <p className="text-[11px] text-hir-neutral truncate mt-0.5">
                     {msg.message}
                   </p>
                   <div className="mt-2 flex items-center justify-between">
                     <span className={`text-[9px] px-2 py-0.5 rounded-full font-bold uppercase ${
-                      isNew ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-700'
+                      isNew ? 'bg-hir-gold/20 text-hir-deep border border-hir-gold/30' : 'bg-hir-cream/60 text-hir-neutral'
                     }`}>
                       {msg.status}
                     </span>
-                    <span className="text-[10px] text-hir-slate font-mono">
+                    <span className="text-[10px] text-hir-neutral font-mono truncate max-w-[140px]">
                       {msg.email}
                     </span>
                   </div>
@@ -189,40 +194,40 @@ export default function MessagesInboxTab({
         </div>
 
         {/* Selected Message Inspector */}
-        <div className="lg:col-span-7 bg-white rounded-2xl border border-hir-sand/60 shadow-sm p-6">
+        <div className="lg:col-span-7 bg-white rounded-hir-card border border-hir-cream shadow-2xs p-6 sm:p-8">
           {selectedMessage ? (
             <div className="space-y-6">
-              <div className="flex items-start justify-between border-b border-hir-sand/40 pb-4">
+              <div className="flex items-start justify-between border-b border-hir-cream pb-4">
                 <div>
-                  <h2 className="text-base font-bold text-hir-charcoal">
+                  <h2 className="text-lg font-serif font-bold text-hir-deep">
                     {selectedMessage.subject}
                   </h2>
-                  <div className="mt-1 flex flex-wrap items-center gap-x-4 text-xs text-hir-slate">
-                    <span>From: <strong className="text-hir-charcoal">{selectedMessage.name}</strong></span>
-                    <span>Email: <a href={`mailto:${selectedMessage.email}`} className="text-hir-blue underline">{selectedMessage.email}</a></span>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-x-4 text-xs text-hir-neutral">
+                    <span>Sender: <strong className="text-hir-charcoal">{selectedMessage.name}</strong></span>
+                    <span>Email: <a href={`mailto:${selectedMessage.email}`} className="text-hir-deep underline font-medium">{selectedMessage.email}</a></span>
                     {selectedMessage.phone && (
                       <span>Phone: <strong className="text-hir-charcoal">{selectedMessage.phone}</strong></span>
                     )}
                   </div>
                 </div>
                 <span className={`text-xs px-2.5 py-1 rounded-full font-bold uppercase ${
-                  selectedMessage.status === 'new' ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-700'
+                  selectedMessage.status === 'new' ? 'bg-hir-gold/20 text-hir-deep border border-hir-gold/40' : 'bg-hir-cream/60 text-hir-neutral'
                 }`}>
                   {selectedMessage.status}
                 </span>
               </div>
 
               {/* Message Body */}
-              <div className="p-4 rounded-xl bg-hir-canvas border border-hir-sand/40 text-xs text-hir-charcoal leading-relaxed whitespace-pre-wrap font-sans">
+              <div className="p-5 rounded-hir-card bg-hir-canvas border border-hir-cream text-xs text-hir-charcoal leading-relaxed whitespace-pre-wrap font-sans">
                 {selectedMessage.message}
               </div>
 
               {/* Action Buttons */}
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-hir-sand/40">
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-hir-cream">
                 <div className="flex items-center space-x-2">
                   <a
                     href={`mailto:${selectedMessage.email}?subject=Re: ${encodeURIComponent(selectedMessage.subject)}`}
-                    className="px-3.5 py-2 rounded-xl text-xs font-bold bg-hir-blue text-white shadow hover:bg-hir-blue/90 transition-colors inline-flex items-center space-x-1.5"
+                    className="px-4 py-2 rounded-hir-card text-xs font-semibold bg-hir-deep text-white shadow-sm hover:bg-hir-supporting transition-colors inline-flex items-center space-x-1.5"
                   >
                     <span>Reply via Email</span>
                   </a>
@@ -230,7 +235,7 @@ export default function MessagesInboxTab({
                     <button
                       type="button"
                       onClick={() => handleUpdateStatus(selectedMessage, 'read')}
-                      className="px-3 py-2 rounded-xl text-xs font-semibold bg-hir-canvas hover:bg-hir-sand/40 text-hir-charcoal"
+                      className="px-3.5 py-2 rounded-hir-card text-xs font-medium bg-hir-canvas hover:bg-hir-cream/50 text-hir-charcoal border border-hir-cream"
                     >
                       Mark as Read
                     </button>
@@ -239,7 +244,7 @@ export default function MessagesInboxTab({
                     <button
                       type="button"
                       onClick={() => handleUpdateStatus(selectedMessage, 'archived')}
-                      className="px-3 py-2 rounded-xl text-xs font-semibold bg-hir-canvas hover:bg-hir-sand/40 text-hir-charcoal"
+                      className="px-3.5 py-2 rounded-hir-card text-xs font-medium bg-hir-canvas hover:bg-hir-cream/50 text-hir-charcoal border border-hir-cream"
                     >
                       Archive
                     </button>
@@ -249,15 +254,15 @@ export default function MessagesInboxTab({
                 <button
                   type="button"
                   onClick={() => handleDelete(selectedMessage)}
-                  className="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100"
+                  className="px-3.5 py-2 rounded-hir-card text-xs font-medium bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200"
                 >
                   Delete Message
                 </button>
               </div>
             </div>
           ) : (
-            <div className="py-24 text-center text-xs text-hir-slate">
-              Select a message from the list to view its details.
+            <div className="py-24 text-center text-xs text-hir-neutral">
+              Select an inquiry message from the list to view its full contents.
             </div>
           )}
         </div>

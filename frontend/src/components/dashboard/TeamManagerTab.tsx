@@ -96,8 +96,9 @@ export default function TeamManagerTab({
 
       setIsModalOpen(false);
       onRefresh();
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Failed to save member.');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to save member.';
+      setErrorMsg(msg);
     } finally {
       setSaving(false);
     }
@@ -132,21 +133,24 @@ export default function TeamManagerTab({
   return (
     <div className="space-y-6">
       {/* Top Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl border border-hir-sand/60 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 sm:p-8 rounded-hir-card border border-hir-cream shadow-2xs">
         <div>
-          <h1 className="text-xl font-extrabold text-hir-charcoal tracking-tight">
-            Leadership & Team Profiles
+          <span className="text-[10px] font-bold text-hir-neutral-dark uppercase tracking-[0.2em] block mb-1">
+            Governance &amp; Executive Leadership
+          </span>
+          <h1 className="text-2xl font-serif font-bold text-hir-deep tracking-tight">
+            Leadership &amp; Team Manager
           </h1>
-          <p className="text-xs text-hir-slate mt-0.5">
-            Manage executive leadership, creative directors, lab leads, and technical mentors.
+          <p className="text-xs text-hir-neutral mt-0.5">
+            Manage directors, lead storytellers, media technicians, and innovation mentors across the organization.
           </p>
         </div>
         <button
           type="button"
           onClick={openCreateModal}
-          className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-hir-blue hover:bg-hir-blue/90 text-white text-xs font-bold shadow transition-all"
+          className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-hir-card bg-hir-deep hover:bg-hir-supporting text-white text-xs font-semibold shadow-sm transition-all"
         >
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg className="w-4 h-4 text-hir-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
           </svg>
           <span>Add Team Member</span>
@@ -154,14 +158,14 @@ export default function TeamManagerTab({
       </div>
 
       {/* Filter */}
-      <div className="bg-white p-4 rounded-xl border border-hir-sand/60 flex items-center space-x-2">
+      <div className="bg-white p-4 rounded-hir-card border border-hir-cream flex items-center space-x-2 shadow-2xs">
         <button
           type="button"
           onClick={() => setFilterDivision('all')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+          className={`px-3.5 py-1.5 rounded-hir-card text-xs font-semibold transition-all ${
             filterDivision === 'all'
-              ? 'bg-hir-blue text-white'
-              : 'bg-hir-canvas text-hir-charcoal hover:bg-hir-sand/40'
+              ? 'bg-hir-deep text-white shadow-2xs'
+              : 'bg-white text-hir-charcoal border border-hir-cream hover:bg-hir-cream/40'
           }`}
         >
           All Members ({team.length})
@@ -169,10 +173,10 @@ export default function TeamManagerTab({
         <button
           type="button"
           onClick={() => setFilterDivision('media')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+          className={`px-3.5 py-1.5 rounded-hir-card text-xs font-semibold transition-all ${
             filterDivision === 'media'
-              ? 'bg-hir-blue text-white'
-              : 'bg-hir-canvas text-hir-charcoal hover:bg-hir-sand/40'
+              ? 'bg-hir-deep text-white shadow-2xs'
+              : 'bg-white text-hir-charcoal border border-hir-cream hover:bg-hir-cream/40'
           }`}
         >
           HIR Media
@@ -180,10 +184,10 @@ export default function TeamManagerTab({
         <button
           type="button"
           onClick={() => setFilterDivision('hub')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+          className={`px-3.5 py-1.5 rounded-hir-card text-xs font-semibold transition-all ${
             filterDivision === 'hub'
-              ? 'bg-hir-blue text-white'
-              : 'bg-hir-canvas text-hir-charcoal hover:bg-hir-sand/40'
+              ? 'bg-hir-deep text-white shadow-2xs'
+              : 'bg-white text-hir-charcoal border border-hir-cream hover:bg-hir-cream/40'
           }`}
         >
           Innovation Hub
@@ -191,22 +195,22 @@ export default function TeamManagerTab({
       </div>
 
       {/* Team Table */}
-      <div className="bg-white rounded-2xl border border-hir-sand/60 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-hir-card border border-hir-cream shadow-2xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs text-hir-charcoal">
-            <thead className="bg-hir-canvas border-b border-hir-sand/50 text-hir-slate font-bold uppercase tracking-wider text-[11px]">
+            <thead className="bg-hir-cream/40 border-b border-hir-cream text-hir-neutral-dark font-bold uppercase tracking-[0.1em] text-[10px]">
               <tr>
-                <th className="px-5 py-3">Member & Portrait</th>
-                <th className="px-4 py-3">Position</th>
-                <th className="px-4 py-3">Division</th>
-                <th className="px-4 py-3">Order</th>
-                <th className="px-5 py-3 text-right">Actions</th>
+                <th className="px-5 py-3.5">Leader / Specialist</th>
+                <th className="px-4 py-3.5">Position</th>
+                <th className="px-4 py-3.5">Division</th>
+                <th className="px-4 py-3.5">Order</th>
+                <th className="px-5 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-hir-sand/30">
+            <tbody className="divide-y divide-hir-cream/60">
               {filteredTeam.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-5 py-8 text-center text-hir-slate">
+                  <td colSpan={5} className="px-5 py-8 text-center text-hir-neutral">
                     No team members found.
                   </td>
                 </tr>
@@ -214,42 +218,42 @@ export default function TeamManagerTab({
                 filteredTeam.map((m) => {
                   const photoUrl = getMediaUrl(m.photo);
                   return (
-                    <tr key={m.id} className="hover:bg-hir-sand/10 transition-colors">
-                      <td className="px-5 py-3">
+                    <tr key={m.id} className="hover:bg-hir-cream/20 transition-colors">
+                      <td className="px-5 py-3.5">
                         <div className="flex items-center space-x-3">
                           <img
                             src={photoUrl}
                             alt=""
-                            className="w-10 h-10 object-cover rounded-full border border-hir-sand/60"
+                            className="w-10 h-10 object-cover rounded-full border border-hir-cream"
                           />
                           <span className="font-bold text-hir-charcoal block">
                             {m.name}
                           </span>
                         </div>
                       </td>
-                      <td className="px-4 py-3 font-medium text-hir-slate">
+                      <td className="px-4 py-3.5 font-medium text-hir-neutral">
                         {m.position_en || m.position}
                       </td>
-                      <td className="px-4 py-3">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-blue-50 text-hir-blue">
+                      <td className="px-4 py-3.5">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-hir-gold/15 text-hir-supporting border border-hir-gold/30">
                           {m.division}
                         </span>
                       </td>
-                      <td className="px-4 py-3 font-semibold text-hir-slate">
+                      <td className="px-4 py-3.5 font-semibold text-hir-neutral">
                         {m.display_order ?? 0}
                       </td>
-                      <td className="px-5 py-3 text-right space-x-2">
+                      <td className="px-5 py-3.5 text-right space-x-2">
                         <button
                           type="button"
                           onClick={() => openEditModal(m)}
-                          className="px-2 py-1 rounded bg-blue-50 text-hir-blue hover:bg-blue-100 font-semibold"
+                          className="px-2.5 py-1 rounded-hir-card bg-hir-cream/50 hover:bg-hir-deep hover:text-white text-hir-deep border border-hir-cream font-medium transition-colors"
                         >
                           Edit
                         </button>
                         <button
                           type="button"
                           onClick={() => handleDelete(m)}
-                          className="px-2 py-1 rounded bg-rose-50 text-rose-700 hover:bg-rose-100 font-semibold"
+                          className="px-2.5 py-1 rounded-hir-card bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 font-medium"
                         >
                           Delete
                         </button>
@@ -265,16 +269,16 @@ export default function TeamManagerTab({
 
       {/* Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-hir-sand my-8">
-            <div className="flex items-center justify-between pb-4 border-b border-hir-sand/40">
-              <h2 className="text-lg font-bold text-hir-charcoal">
-                {editingMember ? 'Edit Team Profile' : 'Add Team Member'}
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-hir-card max-w-lg w-full p-6 sm:p-8 shadow-xl border border-hir-cream my-8">
+            <div className="flex items-center justify-between pb-4 border-b border-hir-cream">
+              <h2 className="text-lg font-serif font-bold text-hir-deep">
+                {editingMember ? 'Edit Leadership Profile' : 'Add Team Member Profile'}
               </h2>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="text-hir-slate hover:text-hir-charcoal font-bold text-lg"
+                className="text-hir-neutral hover:text-hir-deep font-bold text-lg"
               >
                 ✕
               </button>
@@ -282,13 +286,13 @@ export default function TeamManagerTab({
 
             <form onSubmit={handleSave} className="mt-4 space-y-4">
               {errorMsg && (
-                <div className="p-3 rounded-lg bg-rose-50 text-rose-700 text-xs">
+                <div className="p-3 rounded-hir-card bg-rose-50 text-rose-800 border border-rose-200 text-xs">
                   {errorMsg}
                 </div>
               )}
 
               <div>
-                <label className="block text-xs font-bold text-hir-charcoal mb-1">
+                <label className="block text-[11px] font-bold text-hir-neutral-dark uppercase tracking-wider mb-1">
                   Full Name *
                 </label>
                 <input
@@ -296,13 +300,13 @@ export default function TeamManagerTab({
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-hir-sand"
+                  className="w-full px-3 py-2 text-xs rounded-hir-card border border-hir-cream focus:border-hir-gold focus:ring-1 focus:ring-hir-gold"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-hir-charcoal mb-1">
+                  <label className="block text-[11px] font-bold text-hir-neutral-dark uppercase tracking-wider mb-1">
                     Position (English) *
                   </label>
                   <input
@@ -310,32 +314,32 @@ export default function TeamManagerTab({
                     required
                     value={positionEn}
                     onChange={(e) => setPositionEn(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-hir-sand"
+                    className="w-full px-3 py-2 text-xs rounded-hir-card border border-hir-cream focus:border-hir-gold"
                     placeholder="e.g. Lead Producer"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-hir-charcoal mb-1">
+                  <label className="block text-[11px] font-bold text-hir-neutral-dark uppercase tracking-wider mb-1">
                     Position (Somali)
                   </label>
                   <input
                     type="text"
                     value={positionSo}
                     onChange={(e) => setPositionSo(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-hir-sand"
+                    className="w-full px-3 py-2 text-xs rounded-hir-card border border-hir-cream focus:border-hir-gold"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-hir-charcoal mb-1">
+                  <label className="block text-[11px] font-bold text-hir-neutral-dark uppercase tracking-wider mb-1">
                     Division Focus
                   </label>
                   <select
                     value={division}
-                    onChange={(e) => setDivision(e.target.value as any)}
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-hir-sand"
+                    onChange={(e) => setDivision(e.target.value as 'media' | 'hub' | 'both')}
+                    className="w-full px-3 py-2 text-xs rounded-hir-card border border-hir-cream focus:border-hir-gold"
                   >
                     <option value="both">Both / Leadership</option>
                     <option value="media">HIR Media</option>
@@ -343,7 +347,7 @@ export default function TeamManagerTab({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-hir-charcoal mb-1">
+                  <label className="block text-[11px] font-bold text-hir-neutral-dark uppercase tracking-wider mb-1">
                     Display Order
                   </label>
                   <input
@@ -351,48 +355,48 @@ export default function TeamManagerTab({
                     min={1}
                     value={displayOrder}
                     onChange={(e) => setDisplayOrder(Number(e.target.value))}
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-hir-sand"
+                    className="w-full px-3 py-2 text-xs rounded-hir-card border border-hir-cream focus:border-hir-gold"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-hir-charcoal mb-1">
+                <label className="block text-[11px] font-bold text-hir-neutral-dark uppercase tracking-wider mb-1">
                   Professional Biography (English)
                 </label>
                 <textarea
                   rows={3}
                   value={bioEn}
                   onChange={(e) => setBioEn(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-hir-sand"
-                  placeholder="Key background, expertise, and focus..."
+                  className="w-full px-3 py-2 text-xs rounded-hir-card border border-hir-cream focus:border-hir-gold"
+                  placeholder="Key background, accomplishments, and domain focus..."
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-hir-charcoal mb-1">
+                <label className="block text-[11px] font-bold text-hir-neutral-dark uppercase tracking-wider mb-1">
                   Profile Photo {editingMember ? '(leave blank to keep current)' : '*'}
                 </label>
                 <input
                   type="file"
                   accept="image/*"
                   onChange={(e) => setPhotoFile(e.target.files?.[0] || null)}
-                  className="w-full text-xs text-hir-slate file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-hir-canvas file:font-semibold"
+                  className="w-full text-xs text-hir-neutral file:mr-2 file:py-1.5 file:px-3 file:rounded-hir-card file:border-0 file:bg-hir-canvas file:font-semibold file:text-hir-charcoal"
                 />
               </div>
 
-              <div className="pt-4 border-t border-hir-sand/40 flex justify-end space-x-3">
+              <div className="pt-4 border-t border-hir-cream flex justify-end space-x-3">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold bg-hir-canvas hover:bg-hir-sand/40 text-hir-charcoal"
+                  className="px-4 py-2 rounded-hir-card text-xs font-semibold bg-hir-canvas hover:bg-hir-cream/50 text-hir-charcoal border border-hir-cream"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 rounded-xl text-xs font-bold bg-hir-blue text-white shadow hover:bg-hir-blue/90 disabled:opacity-50"
+                  className="px-5 py-2 rounded-hir-card text-xs font-semibold bg-hir-deep text-white shadow-sm hover:bg-hir-supporting disabled:opacity-50 transition-all"
                 >
                   {saving ? 'Saving...' : editingMember ? 'Update Profile' : 'Save Member'}
                 </button>

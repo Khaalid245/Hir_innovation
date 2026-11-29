@@ -7,61 +7,63 @@ import { AuthUser } from '@/lib/types';
 interface DashboardNavbarProps {
   user: AuthUser | null;
   onLogout: () => void;
-  activeTab: string;
+  activeTab?: string;
 }
 
-export default function DashboardNavbar({ user, onLogout, activeTab }: DashboardNavbarProps) {
+export default function DashboardNavbar({ user, onLogout }: DashboardNavbarProps) {
   return (
-    <header className="sticky top-0 z-40 bg-white border-b border-hir-sand/50 shadow-sm">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        {/* Brand & Context */}
-        <div className="flex items-center space-x-3">
-          <div className="flex items-center space-x-2">
-            <span className="w-8 h-8 rounded-lg bg-hir-blue text-white flex items-center justify-center font-bold text-sm tracking-widest shadow">
+    <header className="sticky top-0 z-40 bg-hir-canvas/95 backdrop-blur-sm border-b border-hir-cream shadow-sm">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 h-20 flex items-center justify-between">
+        {/* Brand Lockup & Context */}
+        <div className="flex items-center space-x-4">
+          <Link href="/" className="flex flex-col group focus:outline-none">
+            <span className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-hir-deep transition-colors group-hover:text-hir-supporting leading-none">
               HIR
             </span>
-            <div>
-              <span className="font-extrabold text-hir-blue text-base tracking-tight block leading-none">
-                Executive CMS
-              </span>
-              <span className="text-[10px] font-semibold text-hir-gold uppercase tracking-wider block">
-                HIR Media & Innovation Hub
-              </span>
-            </div>
+            <span className="text-[9px] sm:text-[10px] font-semibold tracking-[0.2em] text-hir-neutral uppercase mt-0.5">
+              Media &amp; Innovation Hub
+            </span>
+          </Link>
+
+          <div className="hidden sm:flex items-center space-x-2 border-l border-hir-cream pl-4">
+            <span className="px-2.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-hir-gold/15 text-hir-supporting border border-hir-gold/30">
+              Executive CMS
+            </span>
+            <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span>Live API</span>
+            </span>
           </div>
-          <span className="hidden md:inline-block px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-            ● Live API Connected
-          </span>
         </div>
 
         {/* Action Controls & User Profile */}
-        <div className="flex items-center space-x-3">
+        <div className="flex items-center space-x-3 sm:space-x-4">
           <Link
             href="/"
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden sm:inline-flex items-center space-x-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg text-hir-charcoal hover:text-hir-blue hover:bg-hir-sand/30 border border-hir-sand transition-colors"
+            className="inline-flex items-center space-x-1.5 px-3.5 py-2 text-xs font-semibold rounded-hir-card text-hir-charcoal hover:text-hir-deep bg-white hover:bg-hir-cream/40 border border-hir-cream transition-all shadow-2xs"
           >
-            <span>View Public Site</span>
-            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <span>Public Site</span>
+            <svg className="w-3.5 h-3.5 text-hir-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
             </svg>
           </Link>
 
-          {user ? (
+          {user && (
             <div className="flex items-center space-x-3">
-              <div className="text-right hidden sm:block">
-                <span className="text-xs font-bold text-hir-charcoal block leading-tight">
+              <div className="text-right hidden sm:block border-l border-hir-cream pl-3">
+                <span className="text-xs font-bold text-hir-deep block leading-tight">
                   {user.username}
                 </span>
-                <span className="text-[10px] text-hir-slate block">
+                <span className="text-[10px] text-hir-neutral block font-medium">
                   {user.is_superuser ? 'Super Administrator' : 'Staff Editor'}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={onLogout}
-                className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition-colors flex items-center space-x-1"
+                className="px-3.5 py-2 rounded-hir-card text-xs font-semibold bg-white hover:bg-hir-deep hover:text-white text-hir-supporting border border-hir-cream transition-all flex items-center space-x-1.5 shadow-2xs"
                 title="Log out of CMS"
               >
                 <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -70,7 +72,7 @@ export default function DashboardNavbar({ user, onLogout, activeTab }: Dashboard
                 <span>Logout</span>
               </button>
             </div>
-          ) : null}
+          )}
         </div>
       </div>
     </header>

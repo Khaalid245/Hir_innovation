@@ -73,7 +73,7 @@ export default function ProjectsManagerTab({
     setDescriptionSo(p.description_so || '');
     setVideoUrl(p.video_url || p.videoUrl || '');
     setIsFeatured(Boolean(p.is_featured ?? p.isFeatured));
-    setStatus((p as any).status || 'published');
+    setStatus(p.status === 'draft' ? 'draft' : 'published');
     setCoverImageFile(null);
     setErrorMsg(null);
     setIsModalOpen(true);
@@ -128,8 +128,9 @@ export default function ProjectsManagerTab({
 
       setIsModalOpen(false);
       onRefresh();
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Failed to save project.');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to save project.';
+      setErrorMsg(msg);
     } finally {
       setSaving(false);
     }
@@ -172,21 +173,24 @@ export default function ProjectsManagerTab({
   return (
     <div className="space-y-6">
       {/* Top Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl border border-hir-sand/60 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 sm:p-8 rounded-hir-card border border-hir-cream shadow-2xs">
         <div>
-          <h1 className="text-xl font-extrabold text-hir-charcoal tracking-tight">
-            Projects & Case Studies Manager
+          <span className="text-[10px] font-bold text-hir-neutral-dark uppercase tracking-[0.2em] block mb-1">
+            Media Productions &amp; Technology Case Studies
+          </span>
+          <h1 className="text-2xl font-serif font-bold text-hir-deep tracking-tight">
+            Projects Manager
           </h1>
-          <p className="text-xs text-hir-slate mt-0.5">
-            Add, update, and manage productions, documentary reels, and technological solutions.
+          <p className="text-xs text-hir-neutral mt-0.5">
+            Manage documentaries, digital campaigns, agritech telemetry platforms, and showreel videos.
           </p>
         </div>
         <button
           type="button"
           onClick={openCreateModal}
-          className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-hir-blue hover:bg-hir-blue/95 text-white text-xs font-bold shadow transition-all"
+          className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-hir-card bg-hir-deep hover:bg-hir-supporting text-white text-xs font-semibold shadow-sm transition-all"
         >
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg className="w-4 h-4 text-hir-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
           </svg>
           <span>Create New Project</span>
@@ -194,15 +198,15 @@ export default function ProjectsManagerTab({
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="bg-white p-4 rounded-xl border border-hir-sand/60 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div className="bg-white p-4 rounded-hir-card border border-hir-cream flex flex-col sm:flex-row items-center justify-between gap-3 shadow-2xs">
         <div className="flex items-center space-x-2 w-full sm:w-auto">
           <button
             type="button"
             onClick={() => setFilterDivision('all')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+            className={`px-3.5 py-1.5 rounded-hir-card text-xs font-semibold transition-all ${
               filterDivision === 'all'
-                ? 'bg-hir-blue text-white'
-                : 'bg-hir-canvas text-hir-charcoal hover:bg-hir-sand/40'
+                ? 'bg-hir-deep text-white shadow-2xs'
+                : 'bg-white text-hir-charcoal border border-hir-cream hover:bg-hir-cream/40'
             }`}
           >
             All Divisions ({projects.length})
@@ -210,10 +214,10 @@ export default function ProjectsManagerTab({
           <button
             type="button"
             onClick={() => setFilterDivision('media')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+            className={`px-3.5 py-1.5 rounded-hir-card text-xs font-semibold transition-all ${
               filterDivision === 'media'
-                ? 'bg-hir-blue text-white'
-                : 'bg-hir-canvas text-hir-charcoal hover:bg-hir-sand/40'
+                ? 'bg-hir-deep text-white shadow-2xs'
+                : 'bg-white text-hir-charcoal border border-hir-cream hover:bg-hir-cream/40'
             }`}
           >
             HIR Media
@@ -221,10 +225,10 @@ export default function ProjectsManagerTab({
           <button
             type="button"
             onClick={() => setFilterDivision('hub')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+            className={`px-3.5 py-1.5 rounded-hir-card text-xs font-semibold transition-all ${
               filterDivision === 'hub'
-                ? 'bg-hir-blue text-white'
-                : 'bg-hir-canvas text-hir-charcoal hover:bg-hir-sand/40'
+                ? 'bg-hir-deep text-white shadow-2xs'
+                : 'bg-white text-hir-charcoal border border-hir-cream hover:bg-hir-cream/40'
             }`}
           >
             Innovation Hub
@@ -237,29 +241,29 @@ export default function ProjectsManagerTab({
             placeholder="Search projects..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full px-3 py-1.5 text-xs rounded-lg border border-hir-sand focus:outline-none focus:ring-1 focus:ring-hir-blue"
+            className="w-full px-3 py-1.5 text-xs rounded-hir-card border border-hir-cream text-hir-charcoal focus:outline-none focus:border-hir-gold focus:ring-1 focus:ring-hir-gold"
           />
         </div>
       </div>
 
       {/* Projects Table */}
-      <div className="bg-white rounded-2xl border border-hir-sand/60 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-hir-card border border-hir-cream shadow-2xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs text-hir-charcoal">
-            <thead className="bg-hir-canvas border-b border-hir-sand/50 text-hir-slate font-bold uppercase tracking-wider text-[11px]">
+            <thead className="bg-hir-cream/40 border-b border-hir-cream text-hir-neutral-dark font-bold uppercase tracking-[0.1em] text-[10px]">
               <tr>
-                <th className="px-5 py-3">Project Title</th>
-                <th className="px-4 py-3">Division</th>
-                <th className="px-4 py-3">Client / Partner</th>
-                <th className="px-4 py-3">Featured</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-5 py-3 text-right">Actions</th>
+                <th className="px-5 py-3.5">Case Study Title</th>
+                <th className="px-4 py-3.5">Division</th>
+                <th className="px-4 py-3.5">Client / Partner</th>
+                <th className="px-4 py-3.5">Strip</th>
+                <th className="px-4 py-3.5">Status</th>
+                <th className="px-5 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-hir-sand/30">
+            <tbody className="divide-y divide-hir-cream/60">
               {filteredProjects.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-5 py-8 text-center text-hir-slate">
+                  <td colSpan={6} className="px-5 py-8 text-center text-hir-neutral">
                     No projects found matching criteria.
                   </td>
                 </tr>
@@ -268,71 +272,71 @@ export default function ProjectsManagerTab({
                   const cover = getMediaUrl(p.cover_image || p.coverImage);
                   const isFeat = Boolean(p.is_featured ?? p.isFeatured);
                   return (
-                    <tr key={p.id} className="hover:bg-hir-sand/10 transition-colors">
-                      <td className="px-5 py-3">
+                    <tr key={p.id} className="hover:bg-hir-cream/20 transition-colors">
+                      <td className="px-5 py-3.5">
                         <div className="flex items-center space-x-3">
                           <img
                             src={cover}
                             alt=""
-                            className="w-10 h-10 object-cover rounded-lg border border-hir-sand/60"
+                            className="w-12 h-10 object-cover rounded-hir-card border border-hir-cream"
                           />
                           <div>
                             <span className="font-bold text-hir-charcoal block leading-tight">
                               {p.title_en || p.title}
                             </span>
-                            <span className="text-[10px] text-hir-slate font-mono">
+                            <span className="text-[10px] text-hir-neutral font-mono">
                               /{p.slug}
                             </span>
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-3.5">
                         <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
                           p.division === 'media'
-                            ? 'bg-amber-100 text-amber-800'
-                            : 'bg-blue-100 text-blue-800'
+                            ? 'bg-hir-gold/15 text-hir-supporting border border-hir-gold/30'
+                            : 'bg-hir-deep/10 text-hir-deep border border-hir-deep/20'
                         }`}>
                           {p.division}
                         </span>
                       </td>
-                      <td className="px-4 py-3 font-medium text-hir-slate">
+                      <td className="px-4 py-3.5 font-medium text-hir-neutral">
                         {p.client_en || p.client || '—'}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-3.5">
                         {isFeat ? (
-                          <span className="text-amber-500 font-bold">★ Yes</span>
+                          <span className="text-hir-gold font-bold">★ Featured</span>
                         ) : (
-                          <span className="text-hir-slate">No</span>
+                          <span className="text-hir-neutral/60">Standard</span>
                         )}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-3.5">
                         <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                          (p as any).status === 'draft'
-                            ? 'bg-amber-100 text-amber-800'
-                            : 'bg-emerald-100 text-emerald-800'
+                          p.status === 'draft'
+                            ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                            : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
                         }`}>
-                          {(p as any).status || 'published'}
+                          {p.status || 'published'}
                         </span>
                       </td>
-                      <td className="px-5 py-3 text-right space-x-2">
+                      <td className="px-5 py-3.5 text-right space-x-2">
                         <Link
                           href={`/projects/${p.slug}`}
                           target="_blank"
-                          className="px-2 py-1 rounded bg-hir-canvas text-hir-charcoal hover:bg-hir-sand/40 font-semibold"
+                          className="px-2.5 py-1 rounded-hir-card bg-white hover:bg-hir-cream/50 text-hir-charcoal border border-hir-cream font-medium"
                         >
                           View
                         </Link>
                         <button
                           type="button"
                           onClick={() => openEditModal(p)}
-                          className="px-2 py-1 rounded bg-blue-50 text-hir-blue hover:bg-blue-100 font-semibold"
+                          className="px-2.5 py-1 rounded-hir-card bg-hir-cream/50 hover:bg-hir-deep hover:text-white text-hir-deep border border-hir-cream font-medium transition-colors"
                         >
                           Edit
                         </button>
                         <button
                           type="button"
                           onClick={() => handleDelete(p)}
-                          className="px-2 py-1 rounded bg-rose-50 text-rose-700 hover:bg-rose-100 font-semibold"
+                          className="px-2.5 py-1 rounded-hir-card bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 font-medium"
                         >
                           Delete
                         </button>
@@ -346,18 +350,18 @@ export default function ProjectsManagerTab({
         </div>
       </div>
 
-      {/* Create / Edit Project Modal */}
+      {/* Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-hir-sand my-8">
-            <div className="flex items-center justify-between pb-4 border-b border-hir-sand/40">
-              <h2 className="text-lg font-bold text-hir-charcoal">
-                {editingProject ? 'Edit Project' : 'Create New Project'}
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-hir-card max-w-2xl w-full p-6 sm:p-8 shadow-xl border border-hir-cream my-8">
+            <div className="flex items-center justify-between pb-4 border-b border-hir-cream">
+              <h2 className="text-lg font-serif font-bold text-hir-deep">
+                {editingProject ? 'Edit Project Case Study' : 'Create New Project Case Study'}
               </h2>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="text-hir-slate hover:text-hir-charcoal font-bold text-lg"
+                className="text-hir-neutral hover:text-hir-deep font-bold text-lg"
               >
                 ✕
               </button>
@@ -365,14 +369,14 @@ export default function ProjectsManagerTab({
 
             <form onSubmit={handleSave} className="mt-4 space-y-4">
               {errorMsg && (
-                <div className="p-3 rounded-lg bg-rose-50 text-rose-700 text-xs">
+                <div className="p-3 rounded-hir-card bg-rose-50 text-rose-800 border border-rose-200 text-xs">
                   {errorMsg}
                 </div>
               )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-hir-charcoal mb-1">
+                  <label className="block text-[11px] font-bold text-hir-neutral-dark uppercase tracking-wider mb-1">
                     Project Title (English) *
                   </label>
                   <input
@@ -380,19 +384,19 @@ export default function ProjectsManagerTab({
                     required
                     value={titleEn}
                     onChange={(e) => setTitleEn(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-hir-sand"
+                    className="w-full px-3 py-2 text-xs rounded-hir-card border border-hir-cream focus:border-hir-gold focus:ring-1 focus:ring-hir-gold"
                     placeholder="e.g. Somaliland Tech Documentary"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-hir-charcoal mb-1">
+                  <label className="block text-[11px] font-bold text-hir-neutral-dark uppercase tracking-wider mb-1">
                     Project Title (Somali)
                   </label>
                   <input
                     type="text"
                     value={titleSo}
                     onChange={(e) => setTitleSo(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-hir-sand"
+                    className="w-full px-3 py-2 text-xs rounded-hir-card border border-hir-cream focus:border-hir-gold focus:ring-1 focus:ring-hir-gold"
                     placeholder="e.g. Filimka Hal-abuurka Somaliland"
                   />
                 </div>
@@ -400,25 +404,25 @@ export default function ProjectsManagerTab({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-hir-charcoal mb-1">
+                  <label className="block text-[11px] font-bold text-hir-neutral-dark uppercase tracking-wider mb-1">
                     URL Slug (Optional)
                   </label>
                   <input
                     type="text"
                     value={slug}
                     onChange={(e) => setSlug(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-hir-sand font-mono"
+                    className="w-full px-3 py-2 text-xs rounded-hir-card border border-hir-cream font-mono"
                     placeholder="auto-generated"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-hir-charcoal mb-1">
-                    Division
+                  <label className="block text-[11px] font-bold text-hir-neutral-dark uppercase tracking-wider mb-1">
+                    Division Focus
                   </label>
                   <select
                     value={division}
-                    onChange={(e) => setDivision(e.target.value as any)}
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-hir-sand"
+                    onChange={(e) => setDivision(e.target.value as 'media' | 'hub' | 'both')}
+                    className="w-full px-3 py-2 text-xs rounded-hir-card border border-hir-cream focus:border-hir-gold"
                   >
                     <option value="media">HIR Media</option>
                     <option value="hub">Innovation Hub</option>
@@ -426,13 +430,13 @@ export default function ProjectsManagerTab({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-hir-charcoal mb-1">
+                  <label className="block text-[11px] font-bold text-hir-neutral-dark uppercase tracking-wider mb-1">
                     Publishing Status
                   </label>
                   <select
                     value={status}
-                    onChange={(e) => setStatus(e.target.value as any)}
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-hir-sand"
+                    onChange={(e) => setStatus(e.target.value as 'published' | 'draft')}
+                    className="w-full px-3 py-2 text-xs rounded-hir-card border border-hir-cream focus:border-hir-gold"
                   >
                     <option value="published">Published</option>
                     <option value="draft">Draft</option>
@@ -442,33 +446,33 @@ export default function ProjectsManagerTab({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-hir-charcoal mb-1">
+                  <label className="block text-[11px] font-bold text-hir-neutral-dark uppercase tracking-wider mb-1">
                     Client / Partner (English)
                   </label>
                   <input
                     type="text"
                     value={clientEn}
                     onChange={(e) => setClientEn(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-hir-sand"
+                    className="w-full px-3 py-2 text-xs rounded-hir-card border border-hir-cream focus:border-hir-gold"
                     placeholder="e.g. UNDP Somaliland"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-hir-charcoal mb-1">
+                  <label className="block text-[11px] font-bold text-hir-neutral-dark uppercase tracking-wider mb-1">
                     Category (English)
                   </label>
                   <input
                     type="text"
                     value={categoryEn}
                     onChange={(e) => setCategoryEn(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-hir-sand"
+                    className="w-full px-3 py-2 text-xs rounded-hir-card border border-hir-cream focus:border-hir-gold"
                     placeholder="e.g. Documentary Production"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-hir-charcoal mb-1">
+                <label className="block text-[11px] font-bold text-hir-neutral-dark uppercase tracking-wider mb-1">
                   Short Summary (English) *
                 </label>
                 <textarea
@@ -476,46 +480,46 @@ export default function ProjectsManagerTab({
                   rows={2}
                   value={summaryEn}
                   onChange={(e) => setSummaryEn(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-hir-sand"
+                  className="w-full px-3 py-2 text-xs rounded-hir-card border border-hir-cream focus:border-hir-gold focus:ring-1 focus:ring-hir-gold"
                   placeholder="Key summary for catalog cards..."
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-hir-charcoal mb-1">
-                  Full Narrative / Description (English)
+                <label className="block text-[11px] font-bold text-hir-neutral-dark uppercase tracking-wider mb-1">
+                  Full Description / Narrative (English)
                 </label>
                 <textarea
                   rows={3}
                   value={descriptionEn}
                   onChange={(e) => setDescriptionEn(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-hir-sand"
-                  placeholder="Detailed case study narrative..."
+                  className="w-full px-3 py-2 text-xs rounded-hir-card border border-hir-cream focus:border-hir-gold focus:ring-1 focus:ring-hir-gold"
+                  placeholder="Detailed case study background, objectives, and impact..."
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-hir-charcoal mb-1">
-                    Video URL (YouTube/Vimeo)
+                  <label className="block text-[11px] font-bold text-hir-neutral-dark uppercase tracking-wider mb-1">
+                    Video URL (YouTube / Vimeo)
                   </label>
                   <input
                     type="url"
                     value={videoUrl}
                     onChange={(e) => setVideoUrl(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-hir-sand"
+                    className="w-full px-3 py-2 text-xs rounded-hir-card border border-hir-cream focus:border-hir-gold font-mono"
                     placeholder="https://www.youtube.com/watch?v=..."
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-hir-charcoal mb-1">
-                    Cover Image File {editingProject ? '(leave blank to keep current)' : '*'}
+                  <label className="block text-[11px] font-bold text-hir-neutral-dark uppercase tracking-wider mb-1">
+                    Cover Image {editingProject ? '(leave blank to keep current)' : '*'}
                   </label>
                   <input
                     type="file"
                     accept="image/*"
                     onChange={(e) => setCoverImageFile(e.target.files?.[0] || null)}
-                    className="w-full text-xs text-hir-slate file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-hir-canvas file:font-semibold"
+                    className="w-full text-xs text-hir-neutral file:mr-2 file:py-1.5 file:px-3 file:rounded-hir-card file:border-0 file:bg-hir-canvas file:font-semibold file:text-hir-charcoal"
                   />
                 </div>
               </div>
@@ -526,25 +530,25 @@ export default function ProjectsManagerTab({
                   id="is_featured"
                   checked={isFeatured}
                   onChange={(e) => setIsFeatured(e.target.checked)}
-                  className="rounded text-hir-blue focus:ring-hir-blue"
+                  className="rounded text-hir-deep focus:ring-hir-gold"
                 />
                 <label htmlFor="is_featured" className="text-xs font-medium text-hir-charcoal">
                   Feature this project on the Homepage showcase strip
                 </label>
               </div>
 
-              <div className="pt-4 border-t border-hir-sand/40 flex justify-end space-x-3">
+              <div className="pt-4 border-t border-hir-cream flex justify-end space-x-3">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold bg-hir-canvas hover:bg-hir-sand/40 text-hir-charcoal"
+                  className="px-4 py-2 rounded-hir-card text-xs font-semibold bg-hir-canvas hover:bg-hir-cream/50 text-hir-charcoal border border-hir-cream"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 rounded-xl text-xs font-bold bg-hir-blue text-white shadow hover:bg-hir-blue/90 disabled:opacity-50"
+                  className="px-5 py-2 rounded-hir-card text-xs font-semibold bg-hir-deep text-white shadow-sm hover:bg-hir-supporting disabled:opacity-50 transition-all"
                 >
                   {saving ? 'Saving...' : editingProject ? 'Update Project' : 'Create Project'}
                 </button>

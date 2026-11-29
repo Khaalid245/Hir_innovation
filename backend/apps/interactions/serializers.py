@@ -3,6 +3,25 @@ from rest_framework import serializers
 from apps.interactions.models import ContactMessage, NewsletterSubscriber
 
 
+class ContactMessageSerializer(serializers.ModelSerializer):
+    """Serializer for staff management of contact form submissions."""
+    class Meta:
+        model = ContactMessage
+        fields = [
+            'id',
+            'name',
+            'email',
+            'phone',
+            'subject',
+            'message',
+            'status',
+            'is_notification_sent',
+            'ip_address',
+            'created_at',
+            'updated_at',
+        ]
+
+
 class ContactMessageCreateSerializer(serializers.ModelSerializer):
     """Serializer for incoming public contact form submissions."""
     # Honeypot field for bot mitigation (must remain empty)

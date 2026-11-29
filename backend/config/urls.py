@@ -10,6 +10,14 @@ from drf_spectacular.views import (
 )
 from apps.core.admin_site import hir_admin_site
 from apps.core.views import HealthCheckView, GlobalSearchView
+from apps.core.dashboard_views import (
+    AuthLoginView,
+    AuthLogoutView,
+    AuthMeView,
+    DashboardStatsView,
+    DashboardMessageViewSet,
+    GalleryBatchUploadView,
+)
 from apps.content.views import (
     PageViewSet,
     ProjectViewSet,
@@ -36,10 +44,20 @@ router.register(r'gallery/categories', GalleryCategoryViewSet, basename='gallery
 router.register(r'gallery/items', GalleryItemViewSet, basename='gallery-item')
 router.register(r'team', TeamMemberViewSet, basename='team')
 router.register(r'partners', PartnerViewSet, basename='partner')
+router.register(r'dashboard/messages', DashboardMessageViewSet, basename='dashboard-message')
 
 urlpatterns = [
     # Custom Executive Admin Interface
     path('admin/', hir_admin_site.urls),
+
+    # Authentication & Session Probe
+    path('api/v1/auth/login/', AuthLoginView.as_view(), name='auth-login'),
+    path('api/v1/auth/logout/', AuthLogoutView.as_view(), name='auth-logout'),
+    path('api/v1/auth/me/', AuthMeView.as_view(), name='auth-me'),
+
+    # Dashboard Management & Batch Operations
+    path('api/v1/dashboard/stats/', DashboardStatsView.as_view(), name='dashboard-stats'),
+    path('api/v1/gallery/batch-upload/', GalleryBatchUploadView.as_view(), name='gallery-batch-upload'),
 
     # Core System Endpoints
     path('api/v1/health/', HealthCheckView.as_view(), name='health-check'),

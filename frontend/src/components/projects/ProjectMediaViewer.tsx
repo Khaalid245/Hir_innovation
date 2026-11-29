@@ -11,7 +11,7 @@ interface MediaItem {
   video_url?: string;
   caption_en?: string;
   caption_so?: string;
-  display_order: number;
+  display_order?: number;
 }
 
 interface ProjectMediaViewerProps {

@@ -76,6 +76,7 @@ class ProjectListSerializer(serializers.ModelSerializer):
             'summary_so',
             'cover_image',
             'video_url',
+            'status',
             'is_featured',
             'completion_date',
             'created_at',
@@ -106,6 +107,7 @@ class ProjectDetailSerializer(serializers.ModelSerializer):
             'description_so',
             'cover_image',
             'video_url',
+            'status',
             'is_featured',
             'completion_date',
             'media_items',
@@ -116,6 +118,10 @@ class ProjectDetailSerializer(serializers.ModelSerializer):
             'published_at',
             'created_at',
         ]
+        extra_kwargs = {
+            'cover_image': {'required': False},
+            'slug': {'required': False},
+        }
 
 
 class NewsArticleListSerializer(serializers.ModelSerializer):
@@ -138,6 +144,7 @@ class NewsArticleListSerializer(serializers.ModelSerializer):
             'featured_image',
             'author_name',
             'reading_time_minutes',
+            'status',
             'is_featured',
             'published_at',
             'created_at',
@@ -166,6 +173,7 @@ class NewsArticleDetailSerializer(serializers.ModelSerializer):
             'featured_image',
             'author_name',
             'reading_time_minutes',
+            'status',
             'is_featured',
             'seo_title_en',
             'seo_title_so',
@@ -174,6 +182,10 @@ class NewsArticleDetailSerializer(serializers.ModelSerializer):
             'published_at',
             'created_at',
         ]
+        extra_kwargs = {
+            'featured_image': {'required': False},
+            'slug': {'required': False},
+        }
 
 
 class EventSerializer(serializers.ModelSerializer):
@@ -209,6 +221,8 @@ class EventSerializer(serializers.ModelSerializer):
             'agenda_items_so',
             'banner_image',
             'is_completed',
+            'is_completed_override',
+            'status',
             'gallery_albums',
             'seo_title_en',
             'seo_title_so',
@@ -216,6 +230,10 @@ class EventSerializer(serializers.ModelSerializer):
             'seo_description_so',
             'published_at',
         ]
+        extra_kwargs = {
+            'banner_image': {'required': False},
+            'slug': {'required': False},
+        }
 
     def get_gallery_albums(self, obj):
         return [
@@ -267,6 +285,10 @@ class GalleryCategorySerializer(serializers.ModelSerializer):
             'item_count',
             'preview_images',
         ]
+        extra_kwargs = {
+            'cover_image': {'required': False},
+            'slug': {'required': False},
+        }
 
     def get_preview_images(self, obj):
         request = self.context.get('request')
@@ -303,8 +325,12 @@ class GalleryItemSerializer(serializers.ModelSerializer):
             'video_url',
             'video_duration',
             'display_order',
+            'is_published',
             'created_at',
         ]
+        extra_kwargs = {
+            'image': {'required': False},
+        }
 
 
 class TeamMemberSerializer(serializers.ModelSerializer):
@@ -324,7 +350,11 @@ class TeamMemberSerializer(serializers.ModelSerializer):
             'bio_so',
             'photo',
             'display_order',
+            'is_published',
         ]
+        extra_kwargs = {
+            'photo': {'required': False},
+        }
 
 
 class PartnerSerializer(serializers.ModelSerializer):
@@ -344,4 +374,8 @@ class PartnerSerializer(serializers.ModelSerializer):
             'alt_text_so',
             'display_order',
             'is_featured',
+            'is_published',
         ]
+        extra_kwargs = {
+            'logo': {'required': False},
+        }

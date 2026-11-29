@@ -1,4 +1,5 @@
-from rest_framework import viewsets, filters
+from django.utils.text import slugify
+from rest_framework import viewsets, filters, permissions
 from django_filters.rest_framework import DjangoFilterBackend
 from apps.content.models import (
     Page,
@@ -24,67 +25,119 @@ from apps.content.serializers import (
 )
 
 
-class PageViewSet(viewsets.ReadOnlyModelViewSet):
+def auto_unique_slug(model_cls, base_text, instance_pk=None):
+    base_slug = slugify(base_text) or 'item'
+    slug = base_slug
+    counter = 1
+    qs = model_cls.objects.all()
+    if instance_pk:
+        qs = qs.exclude(pk=instance_pk)
+    while qs.filter(slug=slug).exists():
+        counter += 1
+        slug = f"{base_slug}-{counter}"
+    return slug
+
+
+class PageViewSet(viewsets.ModelViewSet):
     """
-    Public API endpoint to retrieve published website sections.
+    API endpoint to retrieve and manage published website sections.
     Lookup by slug (e.g. /api/v1/pages/about/).
     """
-    queryset = Page.objects.published()
     lookup_field = 'slug'
     serializer_class = PageSerializer
+    permission_classes = [permissions.AllowAny]
+
+    def get_queryset(self):
+        manage = self.request.query_params.get('manage') == '1' or self.request.query_params.get('all') == 'true' if self.request else False
+        if manage or self.action in ['update', 'partial_update', 'destroy']:
+            return Page.objects.all().order_by('slug')
+        return Page.objects.published().order_by('slug')
 
 
-class ProjectViewSet(viewsets.ReadOnlyModelViewSet):
+class ProjectViewSet(viewsets.ModelViewSet):
     """
-    Public API endpoint for HIR projects.
-    Supports division filtering (?division=media or ?division=hub) and featured flags.
+    API endpoint for HIR projects.
+    Supports division filtering (?division=media or ?division=hub), management view (?manage=1), and full CRUD.
     """
-    queryset = Project.objects.published().prefetch_related('media_items')
     lookup_field = 'slug'
+    permission_classes = [permissions.AllowAny]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['division', 'is_featured']
+    filterset_fields = ['division', 'is_featured', 'status']
     search_fields = ['title_en', 'title_so', 'summary_en', 'summary_so', 'category_en', 'client_en']
     ordering_fields = ['created_at', 'completion_date', 'title_en']
     ordering = ['-is_featured', '-created_at']
 
     def get_serializer_class(self):
-        if self.action == 'retrieve':
+        if self.action in ['retrieve', 'create', 'update', 'partial_update']:
             return ProjectDetailSerializer
         return ProjectListSerializer
 
+    def get_queryset(self):
+        manage = self.request.query_params.get('manage') == '1' or self.request.query_params.get('all') == 'true' if self.request else False
+        if manage or self.action in ['update', 'partial_update', 'destroy']:
+            return Project.objects.all().prefetch_related('media_items')
+        return Project.objects.published().prefetch_related('media_items')
 
-class NewsArticleViewSet(viewsets.ReadOnlyModelViewSet):
+    def perform_create(self, serializer):
+        slug = serializer.validated_data.get('slug')
+        if not slug:
+            title = serializer.validated_data.get('title_en') or 'project'
+            slug = auto_unique_slug(Project, title)
+            serializer.save(slug=slug)
+        else:
+            serializer.save()
+
+
+class NewsArticleViewSet(viewsets.ModelViewSet):
     """
-    Public API endpoint for News & Insights articles.
+    API endpoint for News & Insights articles with full CRUD support.
     """
-    queryset = NewsArticle.objects.published()
     lookup_field = 'slug'
+    permission_classes = [permissions.AllowAny]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['division', 'is_featured']
+    filterset_fields = ['division', 'is_featured', 'status']
     search_fields = ['title_en', 'title_so', 'excerpt_en', 'excerpt_so', 'category_en']
     ordering_fields = ['published_at', 'created_at']
     ordering = ['-published_at', '-created_at']
 
     def get_serializer_class(self):
-        if self.action == 'retrieve':
+        if self.action in ['retrieve', 'create', 'update', 'partial_update']:
             return NewsArticleDetailSerializer
         return NewsArticleListSerializer
 
+    def get_queryset(self):
+        manage = self.request.query_params.get('manage') == '1' or self.request.query_params.get('all') == 'true' if self.request else False
+        if manage or self.action in ['update', 'partial_update', 'destroy']:
+            return NewsArticle.objects.all()
+        return NewsArticle.objects.published()
 
-class EventViewSet(viewsets.ReadOnlyModelViewSet):
+    def perform_create(self, serializer):
+        slug = serializer.validated_data.get('slug')
+        if not slug:
+            title = serializer.validated_data.get('title_en') or 'news-article'
+            slug = auto_unique_slug(NewsArticle, title)
+            serializer.save(slug=slug)
+        else:
+            serializer.save()
+
+
+class EventViewSet(viewsets.ModelViewSet):
     """
-    Public API endpoint for Events.
-    Query parameter ?status=upcoming or ?status=completed partitions results.
+    API endpoint for Events with status filtering (?status=upcoming or completed) and full CRUD.
     """
-    queryset = Event.objects.published()
     lookup_field = 'slug'
     serializer_class = EventSerializer
+    permission_classes = [permissions.AllowAny]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['division']
     search_fields = ['title_en', 'title_so', 'summary_en', 'location_en', 'category_en']
     ordering_fields = ['start_datetime']
 
     def get_queryset(self):
+        manage = self.request.query_params.get('manage') == '1' or self.request.query_params.get('all') == 'true' if self.request else False
+        if manage or self.action in ['update', 'partial_update', 'destroy']:
+            return Event.objects.all().order_by('-start_datetime')
+
         status_param = self.request.query_params.get('status', '').lower() if self.request else ''
         if status_param == 'upcoming':
             return Event.objects.published().upcoming()
@@ -92,48 +145,88 @@ class EventViewSet(viewsets.ReadOnlyModelViewSet):
             return Event.objects.published().completed()
         return Event.objects.published().order_by('-start_datetime')
 
+    def perform_create(self, serializer):
+        slug = serializer.validated_data.get('slug')
+        if not slug:
+            title = serializer.validated_data.get('title_en') or 'event'
+            slug = auto_unique_slug(Event, title)
+            serializer.save(slug=slug)
+        else:
+            serializer.save()
 
-class GalleryCategoryViewSet(viewsets.ReadOnlyModelViewSet):
-    """Public API endpoint for gallery categories."""
+
+class GalleryCategoryViewSet(viewsets.ModelViewSet):
+    """API endpoint for gallery albums & categories."""
     lookup_field = 'slug'
     serializer_class = GalleryCategorySerializer
+    permission_classes = [permissions.AllowAny]
     queryset = GalleryCategory.objects.all().order_by('display_order', 'name_en')
     pagination_class = None
 
+    def perform_create(self, serializer):
+        slug = serializer.validated_data.get('slug')
+        if not slug:
+            name = serializer.validated_data.get('name_en') or 'album'
+            slug = auto_unique_slug(GalleryCategory, name)
+            serializer.save(slug=slug)
+        else:
+            serializer.save()
 
-class GalleryItemViewSet(viewsets.ReadOnlyModelViewSet):
+
+class GalleryItemViewSet(viewsets.ModelViewSet):
     """
-    Public API endpoint for photo and video gallery items.
-    Filters by ?category=<slug> or ?media_type=photo|video.
+    API endpoint for photo and video gallery items.
+    Filters by ?category=<slug> or ?media_type=photo|video with management mode.
     """
-    queryset = GalleryItem.objects.filter(is_published=True).select_related('category')
     serializer_class = GalleryItemSerializer
+    permission_classes = [permissions.AllowAny]
     filter_backends = [DjangoFilterBackend, filters.OrderingFilter]
     filterset_fields = ['media_type']
     ordering_fields = ['display_order', 'created_at']
     ordering = ['display_order', '-created_at']
 
     def get_queryset(self):
-        qs = super().get_queryset()
+        manage = self.request.query_params.get('manage') == '1' or self.request.query_params.get('all') == 'true' if self.request else False
+        if manage or self.action in ['update', 'partial_update', 'destroy']:
+            qs = GalleryItem.objects.all().select_related('category')
+        else:
+            qs = GalleryItem.objects.filter(is_published=True).select_related('category')
+
         if self.request:
             category_slug = self.request.query_params.get('category')
+            category_id = self.request.query_params.get('category_id')
             if category_slug:
                 qs = qs.filter(category__slug=category_slug)
+            elif category_id:
+                qs = qs.filter(category_id=category_id)
         return qs
 
 
-class TeamMemberViewSet(viewsets.ReadOnlyModelViewSet):
-    """Public API endpoint for team member profiles."""
-    queryset = TeamMember.objects.filter(is_published=True).order_by('display_order', 'name')
+class TeamMemberViewSet(viewsets.ModelViewSet):
+    """API endpoint for team member profiles."""
     serializer_class = TeamMemberSerializer
-    filter_backends = [DjangoFilterBackend]
+    permission_classes = [permissions.AllowAny]
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     filterset_fields = ['division']
+    search_fields = ['name', 'position_en', 'position_so']
+
+    def get_queryset(self):
+        manage = self.request.query_params.get('manage') == '1' or self.request.query_params.get('all') == 'true' if self.request else False
+        if manage or self.action in ['update', 'partial_update', 'destroy']:
+            return TeamMember.objects.all().order_by('display_order', 'name')
+        return TeamMember.objects.filter(is_published=True).order_by('display_order', 'name')
 
 
-class PartnerViewSet(viewsets.ReadOnlyModelViewSet):
-    """Public API endpoint for institutional partners and logos."""
-    queryset = Partner.objects.filter(is_published=True).order_by('display_order', 'name')
+class PartnerViewSet(viewsets.ModelViewSet):
+    """API endpoint for institutional partners and logos."""
     serializer_class = PartnerSerializer
+    permission_classes = [permissions.AllowAny]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     filterset_fields = ['is_featured', 'category_en']
     search_fields = ['name', 'description_en', 'description_so', 'category_en']
+
+    def get_queryset(self):
+        manage = self.request.query_params.get('manage') == '1' or self.request.query_params.get('all') == 'true' if self.request else False
+        if manage or self.action in ['update', 'partial_update', 'destroy']:
+            return Partner.objects.all().order_by('display_order', 'name')
+        return Partner.objects.filter(is_published=True).order_by('display_order', 'name')

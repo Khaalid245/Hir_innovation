@@ -227,7 +227,13 @@ export default function Footer({ lang = "en" }: FooterProps) {
         {/* Legal & Bottom Bar */}
         <div className="pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between text-[12px] text-white/50 gap-4">
           <p>{dict.footer.legal}</p>
-          <p>{dict.footer.copyright}</p>
+          <div className="flex items-center space-x-4">
+            <Link href="/dashboard" className="text-white/60 hover:text-hir-gold transition-colors font-semibold">
+              Executive CMS Portal →
+            </Link>
+            <span>•</span>
+            <p>{dict.footer.copyright}</p>
+          </div>
         </div>
       </div>
     </footer>

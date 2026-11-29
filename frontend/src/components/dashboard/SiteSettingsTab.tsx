@@ -343,11 +343,11 @@ export default function SiteSettingsTab({
         </div>
 
         {/* Save Bar */}
-        <div className="flex justify-end pt-2">
+        <div className="flex flex-col sm:flex-row justify-end pt-2">
           <button
             type="submit"
             disabled={saving}
-            className="px-6 py-2.5 rounded-hir-card text-xs font-semibold bg-hir-deep text-white shadow-sm hover:bg-hir-supporting disabled:opacity-50 transition-all flex items-center space-x-2"
+            className="w-full sm:w-auto px-6 py-2.5 rounded-hir-card text-xs font-semibold bg-hir-deep text-white shadow-sm hover:bg-hir-supporting disabled:opacity-50 transition-all flex items-center justify-center space-x-2"
           >
             <span>{saving ? 'Updating...' : 'Save Corporate Settings'}</span>
           </button>

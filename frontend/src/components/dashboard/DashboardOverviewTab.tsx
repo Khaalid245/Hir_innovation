@@ -268,9 +268,9 @@ export default function DashboardOverviewTab({
             recentMessages.map((msg) => (
               <div key={msg.id} className="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-hir-cream/20 transition-colors">
                 <div className="space-y-0.5">
-                  <div className="flex items-center space-x-2">
+                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                     <span className="font-bold text-sm text-hir-charcoal">{msg.name}</span>
-                    <span className="text-xs text-hir-neutral font-mono">&lt;{msg.email}&gt;</span>
+                    <span className="text-xs text-hir-neutral font-mono break-all sm:break-normal">&lt;{msg.email}&gt;</span>
                     <span className={`text-[9px] px-2 py-0.5 rounded-full font-bold uppercase ${
                       msg.status === 'new'
                         ? 'bg-hir-gold/20 text-hir-deep border border-hir-gold/40'

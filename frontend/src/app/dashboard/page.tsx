@@ -30,6 +30,7 @@ import SiteSettingsTab from '@/components/dashboard/SiteSettingsTab';
 
 export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState<DashboardTab>('overview');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [initialAuthChecked, setInitialAuthChecked] = useState(false);
@@ -199,19 +200,63 @@ export default function DashboardPage() {
   return (
     <div className="min-h-screen bg-hir-canvas text-hir-charcoal flex flex-col">
       {/* Top Navigation */}
-      <DashboardNavbar user={user} onLogout={handleLogout} activeTab={activeTab} />
+      <DashboardNavbar
+        user={user}
+        onLogout={handleLogout}
+        activeTab={activeTab}
+        mobileMenuOpen={mobileMenuOpen}
+        onToggleMobileMenu={() => setMobileMenuOpen(!mobileMenuOpen)}
+        unreadCount={unreadMessagesCount}
+      />
+
+      {/* Mobile Horizontal Tabs Pill Bar */}
+      <div className="md:hidden bg-white border-b border-hir-cream px-3 py-2.5 overflow-x-auto flex items-center space-x-2 sticky top-16 z-30 shadow-2xs">
+        {(
+          [
+            { id: 'overview', label: 'Overview' },
+            { id: 'projects', label: 'Projects' },
+            { id: 'news', label: 'News' },
+            { id: 'events', label: 'Events' },
+            { id: 'gallery', label: 'Albums' },
+            { id: 'partners', label: 'Partners' },
+            { id: 'team', label: 'Team' },
+            { id: 'messages', label: 'Messages', badge: unreadMessagesCount },
+            { id: 'settings', label: 'Settings' },
+          ] as Array<{ id: DashboardTab; label: string; badge?: number }>
+        ).map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => setActiveTab(tab.id)}
+            className={`flex-shrink-0 px-3 py-1.5 rounded-hir-card text-xs font-semibold flex items-center space-x-1.5 transition-all ${
+              activeTab === tab.id
+                ? 'bg-hir-deep text-white shadow-xs'
+                : 'bg-hir-canvas text-hir-charcoal border border-hir-cream hover:bg-hir-cream/50'
+            }`}
+          >
+            <span>{tab.label}</span>
+            {tab.badge !== undefined && tab.badge > 0 && (
+              <span className="text-[10px] px-1.5 py-0.2 rounded-full font-bold bg-hir-gold text-[#1A1716]">
+                {tab.badge}
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
 
       {/* Main Workspace */}
       <div className="flex-1 flex max-w-7xl w-full mx-auto">
-        {/* Left Sidebar Navigation */}
+        {/* Left Sidebar Navigation (Desktop Persistent + Mobile Drawer) */}
         <DashboardSidebar
           activeTab={activeTab}
           onTabChange={setActiveTab}
           unreadMessagesCount={unreadMessagesCount}
+          mobileOpen={mobileMenuOpen}
+          onCloseMobile={() => setMobileMenuOpen(false)}
         />
 
         {/* Tab Content Workspace */}
-        <main className="flex-1 p-6 sm:p-8 overflow-y-auto">
+        <main className="flex-1 min-w-0 p-3.5 sm:p-6 lg:p-8 overflow-y-auto">
           {activeTab === 'overview' && (
             <DashboardOverviewTab
               metrics={metrics}

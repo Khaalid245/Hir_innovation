@@ -148,7 +148,7 @@ export default function TeamManagerTab({
         <button
           type="button"
           onClick={openCreateModal}
-          className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-hir-card bg-hir-deep hover:bg-hir-supporting text-white text-xs font-semibold shadow-sm transition-all"
+          className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-hir-card bg-hir-deep hover:bg-hir-supporting text-white text-xs font-semibold shadow-sm transition-all"
         >
           <svg className="w-4 h-4 text-hir-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -158,11 +158,11 @@ export default function TeamManagerTab({
       </div>
 
       {/* Filter */}
-      <div className="bg-white p-4 rounded-hir-card border border-hir-cream flex items-center space-x-2 shadow-2xs">
+      <div className="bg-white p-4 rounded-hir-card border border-hir-cream flex flex-wrap items-center gap-2 shadow-2xs">
         <button
           type="button"
           onClick={() => setFilterDivision('all')}
-          className={`px-3.5 py-1.5 rounded-hir-card text-xs font-semibold transition-all ${
+          className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-hir-card text-xs font-semibold transition-all text-center ${
             filterDivision === 'all'
               ? 'bg-hir-deep text-white shadow-2xs'
               : 'bg-white text-hir-charcoal border border-hir-cream hover:bg-hir-cream/40'
@@ -173,7 +173,7 @@ export default function TeamManagerTab({
         <button
           type="button"
           onClick={() => setFilterDivision('media')}
-          className={`px-3.5 py-1.5 rounded-hir-card text-xs font-semibold transition-all ${
+          className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-hir-card text-xs font-semibold transition-all text-center ${
             filterDivision === 'media'
               ? 'bg-hir-deep text-white shadow-2xs'
               : 'bg-white text-hir-charcoal border border-hir-cream hover:bg-hir-cream/40'
@@ -184,7 +184,7 @@ export default function TeamManagerTab({
         <button
           type="button"
           onClick={() => setFilterDivision('hub')}
-          className={`px-3.5 py-1.5 rounded-hir-card text-xs font-semibold transition-all ${
+          className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-hir-card text-xs font-semibold transition-all text-center ${
             filterDivision === 'hub'
               ? 'bg-hir-deep text-white shadow-2xs'
               : 'bg-white text-hir-charcoal border border-hir-cream hover:bg-hir-cream/40'
@@ -269,8 +269,8 @@ export default function TeamManagerTab({
 
       {/* Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-hir-card max-w-lg w-full p-6 sm:p-8 shadow-xl border border-hir-cream my-8">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="bg-white rounded-hir-card max-w-lg w-full p-4 sm:p-8 shadow-xl border border-hir-cream my-auto max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-4 border-b border-hir-cream">
               <h2 className="text-lg font-serif font-bold text-hir-deep">
                 {editingMember ? 'Edit Leadership Profile' : 'Add Team Member Profile'}

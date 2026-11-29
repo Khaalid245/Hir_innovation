@@ -192,7 +192,7 @@ export default function EventsManagerTab({
         <button
           type="button"
           onClick={openCreateModal}
-          className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-hir-card bg-hir-deep hover:bg-hir-supporting text-white text-xs font-semibold shadow-sm transition-all"
+          className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-hir-card bg-hir-deep hover:bg-hir-supporting text-white text-xs font-semibold shadow-sm transition-all"
         >
           <svg className="w-4 h-4 text-hir-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -203,37 +203,34 @@ export default function EventsManagerTab({
 
       {/* Filter & Search */}
       <div className="bg-white p-4 rounded-hir-card border border-hir-cream flex flex-col sm:flex-row items-center justify-between gap-3 shadow-2xs">
-        <div className="flex items-center space-x-2 w-full sm:w-auto">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
           <button
             type="button"
             onClick={() => setFilterStatus('all')}
-            className={`px-3.5 py-1.5 rounded-hir-card text-xs font-semibold transition-all ${
-              filterStatus === 'all'
+            className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-hir-card text-xs font-semibold transition-all text-center ${filterStatus === 'all'
                 ? 'bg-hir-deep text-white shadow-2xs'
                 : 'bg-white text-hir-charcoal border border-hir-cream hover:bg-hir-cream/40'
-            }`}
+              }`}
           >
             All Events ({events.length})
           </button>
           <button
             type="button"
             onClick={() => setFilterStatus('upcoming')}
-            className={`px-3.5 py-1.5 rounded-hir-card text-xs font-semibold transition-all ${
-              filterStatus === 'upcoming'
+            className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-hir-card text-xs font-semibold transition-all text-center ${filterStatus === 'upcoming'
                 ? 'bg-hir-deep text-white shadow-2xs'
                 : 'bg-white text-hir-charcoal border border-hir-cream hover:bg-hir-cream/40'
-            }`}
+              }`}
           >
             Upcoming
           </button>
           <button
             type="button"
             onClick={() => setFilterStatus('completed')}
-            className={`px-3.5 py-1.5 rounded-hir-card text-xs font-semibold transition-all ${
-              filterStatus === 'completed'
+            className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-hir-card text-xs font-semibold transition-all text-center ${filterStatus === 'completed'
                 ? 'bg-hir-deep text-white shadow-2xs'
                 : 'bg-white text-hir-charcoal border border-hir-cream hover:bg-hir-cream/40'
-            }`}
+              }`}
           >
             Completed
           </button>
@@ -302,11 +299,10 @@ export default function EventsManagerTab({
                         {ev.location_en || ev.location || 'Hargeisa'}
                       </td>
                       <td className="px-4 py-3.5">
-                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                          isComp
+                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${isComp
                             ? 'bg-hir-cream/60 text-hir-neutral border border-hir-cream'
                             : 'bg-hir-gold/15 text-hir-supporting border border-hir-gold/30'
-                        }`}>
+                          }`}>
                           {isComp ? 'Completed' : 'Upcoming'}
                         </span>
                       </td>
@@ -347,8 +343,8 @@ export default function EventsManagerTab({
 
       {/* Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-hir-card max-w-2xl w-full p-6 sm:p-8 shadow-xl border border-hir-cream my-8">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="bg-white rounded-hir-card max-w-2xl w-full p-4 sm:p-8 shadow-xl border border-hir-cream my-auto max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-4 border-b border-hir-cream">
               <h2 className="text-lg font-serif font-bold text-hir-deep">
                 {editingEvent ? 'Edit Event & Agenda' : 'Schedule New Event & Gathering'}

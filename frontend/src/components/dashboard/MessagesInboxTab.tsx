@@ -94,11 +94,11 @@ export default function MessagesInboxTab({
       </div>
 
       {/* Filter Tabs */}
-      <div className="bg-white p-4 rounded-hir-card border border-hir-cream flex items-center space-x-2 shadow-2xs">
+      <div className="bg-white p-4 rounded-hir-card border border-hir-cream flex flex-wrap items-center gap-2 shadow-2xs">
         <button
           type="button"
           onClick={() => setFilterStatus('all')}
-          className={`px-3.5 py-1.5 rounded-hir-card text-xs font-semibold transition-all ${
+          className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-hir-card text-xs font-semibold transition-all text-center ${
             filterStatus === 'all'
               ? 'bg-hir-deep text-white shadow-2xs'
               : 'bg-white text-hir-charcoal border border-hir-cream hover:bg-hir-cream/40'
@@ -109,18 +109,18 @@ export default function MessagesInboxTab({
         <button
           type="button"
           onClick={() => setFilterStatus('new')}
-          className={`px-3.5 py-1.5 rounded-hir-card text-xs font-semibold transition-all ${
+          className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-hir-card text-xs font-semibold transition-all text-center ${
             filterStatus === 'new'
               ? 'bg-hir-deep text-white shadow-2xs'
               : 'bg-white text-hir-charcoal border border-hir-cream hover:bg-hir-cream/40'
           }`}
         >
-          New / Unread ({unreadCount})
+          New ({unreadCount})
         </button>
         <button
           type="button"
           onClick={() => setFilterStatus('read')}
-          className={`px-3.5 py-1.5 rounded-hir-card text-xs font-semibold transition-all ${
+          className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-hir-card text-xs font-semibold transition-all text-center ${
             filterStatus === 'read'
               ? 'bg-hir-deep text-white shadow-2xs'
               : 'bg-white text-hir-charcoal border border-hir-cream hover:bg-hir-cream/40'
@@ -131,7 +131,7 @@ export default function MessagesInboxTab({
         <button
           type="button"
           onClick={() => setFilterStatus('archived')}
-          className={`px-3.5 py-1.5 rounded-hir-card text-xs font-semibold transition-all ${
+          className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-hir-card text-xs font-semibold transition-all text-center ${
             filterStatus === 'archived'
               ? 'bg-hir-deep text-white shadow-2xs'
               : 'bg-white text-hir-charcoal border border-hir-cream hover:bg-hir-cream/40'

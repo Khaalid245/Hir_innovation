@@ -55,8 +55,8 @@ export default function DashboardLoginModal({ onLoginSuccess }: DashboardLoginMo
   };
 
   return (
-    <div className="min-h-screen bg-hir-canvas flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md">
+    <div className="min-h-screen bg-hir-canvas flex flex-col justify-center py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
+      <div className="w-full max-w-md mx-auto">
         <div className="flex flex-col items-center">
           <span className="font-serif text-4xl sm:text-5xl font-bold tracking-tight text-hir-deep">
             HIR
@@ -66,7 +66,7 @@ export default function DashboardLoginModal({ onLoginSuccess }: DashboardLoginMo
           </span>
           <div className="w-12 h-0.5 bg-hir-gold mt-2 rounded-full" />
         </div>
-        <h2 className="mt-5 text-center text-xl font-serif font-bold text-hir-charcoal tracking-tight">
+        <h2 className="mt-5 text-center text-lg sm:text-xl font-serif font-bold text-hir-charcoal tracking-tight">
           Executive Content Management Portal
         </h2>
         <p className="mt-1 text-center text-xs text-hir-neutral">
@@ -74,8 +74,8 @@ export default function DashboardLoginModal({ onLoginSuccess }: DashboardLoginMo
         </p>
       </div>
 
-      <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-white py-8 px-6 shadow-sm rounded-hir-card sm:px-10 border border-hir-cream">
+      <div className="mt-6 w-full max-w-md mx-auto">
+        <div className="bg-white py-6 sm:py-8 px-5 sm:px-10 shadow-sm rounded-hir-card border border-hir-cream">
           <form className="space-y-4" onSubmit={handleSubmit}>
             {error && (
               <div className="p-3 rounded-hir-card bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center space-x-2">

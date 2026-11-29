@@ -17,12 +17,16 @@ interface DashboardSidebarProps {
   activeTab: DashboardTab;
   onTabChange: (tab: DashboardTab) => void;
   unreadMessagesCount: number;
+  mobileOpen?: boolean;
+  onCloseMobile?: () => void;
 }
 
 export default function DashboardSidebar({
   activeTab,
   onTabChange,
   unreadMessagesCount,
+  mobileOpen,
+  onCloseMobile,
 }: DashboardSidebarProps) {
   const navItems: Array<{
     id: DashboardTab;
@@ -115,8 +119,15 @@ export default function DashboardSidebar({
     },
   ];
 
-  return (
-    <aside className="w-64 bg-white border-r border-hir-cream flex-shrink-0 flex flex-col min-h-[calc(100vh-5rem)]">
+  const handleSelectTab = (tab: DashboardTab) => {
+    onTabChange(tab);
+    if (onCloseMobile) {
+      onCloseMobile();
+    }
+  };
+
+  const navContent = (
+    <>
       <div className="p-4 flex-1 space-y-1">
         <p className="px-3 text-[10px] font-bold text-hir-neutral-dark uppercase tracking-[0.2em] mb-3">
           Editorial &amp; CMS
@@ -128,7 +139,7 @@ export default function DashboardSidebar({
             <button
               key={item.id}
               type="button"
-              onClick={() => onTabChange(item.id)}
+              onClick={() => handleSelectTab(item.id)}
               className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-hir-card text-xs transition-all ${
                 isActive
                   ? 'bg-hir-deep text-white shadow-sm font-semibold'
@@ -164,6 +175,50 @@ export default function DashboardSidebar({
           <p className="text-[10px] text-hir-neutral-dark tracking-wide">Governance &amp; CMS v1.0</p>
         </div>
       </div>
-    </aside>
+    </>
+  );
+
+  return (
+    <>
+      {/* Mobile Drawer Slide-Over */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 md:hidden flex">
+          {/* Backdrop */}
+          <div
+            className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
+            onClick={onCloseMobile}
+            aria-hidden="true"
+          />
+
+          {/* Drawer Panel */}
+          <aside className="relative w-72 max-w-[85vw] bg-white border-r border-hir-cream flex flex-col h-full shadow-2xl z-10 animate-in slide-in-from-left duration-200">
+            {/* Drawer Header */}
+            <div className="p-4 border-b border-hir-cream flex items-center justify-between bg-hir-canvas/50">
+              <div className="flex flex-col">
+                <span className="font-serif text-lg font-bold text-hir-deep">HIR Management</span>
+                <span className="text-[9px] text-hir-neutral-dark uppercase tracking-widest font-semibold">CMS Navigation</span>
+              </div>
+              <button
+                type="button"
+                onClick={onCloseMobile}
+                className="p-1.5 rounded-hir-card text-hir-neutral hover:text-hir-deep hover:bg-hir-cream/50 transition-colors"
+                aria-label="Close menu"
+              >
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            {navContent}
+          </aside>
+        </div>
+      )}
+
+      {/* Desktop Persistent Sidebar */}
+      <aside className="hidden md:flex w-64 bg-white border-r border-hir-cream flex-shrink-0 flex-col min-h-[calc(100vh-5rem)]">
+        {navContent}
+      </aside>
+    </>
   );
 }

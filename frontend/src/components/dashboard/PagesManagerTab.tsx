@@ -18,6 +18,7 @@ export default function PagesManagerTab({
 }: PagesManagerTabProps) {
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<'all' | 'brand' | 'media' | 'network'>('all');
+  const [sortBy, setSortBy] = useState<'hierarchy' | 'title_asc' | 'route'>('hierarchy');
   const [editingPage, setEditingPage] = useState<SitePage | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -96,27 +97,47 @@ export default function PagesManagerTab({
     }
   };
 
-  // Filter Logic
-  const filteredPages = pages.filter((page) => {
-    const matchesSearch =
-      page.title_en.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (page.title_so && page.title_so.toLowerCase().includes(searchTerm.toLowerCase())) ||
-      page.slug.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (page.headline_en && page.headline_en.toLowerCase().includes(searchTerm.toLowerCase()));
+  const CANONICAL_SLUGS = [
+    'home', 'about', 'media', 'hub', 'projects',
+    'news', 'events', 'gallery', 'team', 'partners', 'contact'
+  ];
 
-    if (!matchesSearch) return false;
+  // Filter and Sort Logic
+  const filteredPages = pages
+    .filter((page) => {
+      const matchesSearch =
+        page.title_en.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (page.title_so && page.title_so.toLowerCase().includes(searchTerm.toLowerCase())) ||
+        page.slug.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (page.headline_en && page.headline_en.toLowerCase().includes(searchTerm.toLowerCase()));
 
-    if (categoryFilter === 'brand') {
-      return ['home', 'about', 'media', 'hub'].includes(page.slug);
-    }
-    if (categoryFilter === 'media') {
-      return ['projects', 'news', 'events', 'gallery'].includes(page.slug);
-    }
-    if (categoryFilter === 'network') {
-      return ['team', 'partners', 'contact'].includes(page.slug);
-    }
-    return true;
-  });
+      if (!matchesSearch) return false;
+
+      if (categoryFilter === 'brand') {
+        return ['home', 'about', 'media', 'hub'].includes(page.slug);
+      }
+      if (categoryFilter === 'media') {
+        return ['projects', 'news', 'events', 'gallery'].includes(page.slug);
+      }
+      if (categoryFilter === 'network') {
+        return ['team', 'partners', 'contact'].includes(page.slug);
+      }
+      return true;
+    })
+    .sort((a, b) => {
+      if (sortBy === 'hierarchy') {
+        const idxA = CANONICAL_SLUGS.indexOf(a.slug);
+        const idxB = CANONICAL_SLUGS.indexOf(b.slug);
+        return (idxA === -1 ? 99 : idxA) - (idxB === -1 ? 99 : idxB);
+      }
+      if (sortBy === 'title_asc') {
+        return a.title_en.localeCompare(b.title_en);
+      }
+      if (sortBy === 'route') {
+        return a.slug.localeCompare(b.slug);
+      }
+      return 0;
+    });
 
   const getPageUrl = (slug: string) => {
     if (slug === 'home') return '/';
@@ -198,22 +219,35 @@ export default function PagesManagerTab({
             </button>
           </div>
 
-          <div className="relative w-full sm:w-64">
-            <input
-              type="text"
-              placeholder="Search page by name or route..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl bg-hir-canvas border border-hir-cream focus:outline-none focus:ring-1 focus:ring-hir-gold"
-            />
-            <svg
-              className="w-4 h-4 text-hir-neutral absolute left-3 top-2.5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
+          <div className="flex items-center space-x-2 w-full sm:w-auto">
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as any)}
+              className="px-3 py-1.5 text-xs rounded-xl bg-hir-canvas/70 border border-hir-cream text-hir-charcoal font-semibold focus:outline-none focus:ring-1 focus:ring-hir-gold"
+              aria-label="Sort pages"
             >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
+              <option value="hierarchy">Sort: Site Hierarchy</option>
+              <option value="title_asc">Sort: Title (A-Z)</option>
+              <option value="route">Sort: URL Route</option>
+            </select>
+
+            <div className="relative flex-1 sm:w-56">
+              <input
+                type="text"
+                placeholder="Search page..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl bg-hir-canvas border border-hir-cream focus:outline-none focus:ring-1 focus:ring-hir-gold"
+              />
+              <svg
+                className="w-3.5 h-3.5 text-hir-neutral absolute left-2.5 top-2.5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
           </div>
         </div>
       </div>

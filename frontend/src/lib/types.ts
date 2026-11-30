@@ -272,6 +272,9 @@ export interface AuthUser {
 }
 
 export interface DashboardMetrics {
+  pages?: {
+    total: number;
+  };
   projects: {
     total: number;
     published: number;

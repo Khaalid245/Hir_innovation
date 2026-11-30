@@ -159,8 +159,37 @@ export default function DashboardOverviewTab({
         </div>
       </div>
 
-      {/* Primary KPI Grid (4 Cards in Brand Aesthetic) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* Primary KPI Grid (5 Cards in Brand Aesthetic) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+        {/* Website Pages KPI */}
+        <div
+          onClick={() => onNavigateTab('pages')}
+          className="bg-white p-5 rounded-2xl border border-hir-cream shadow-2xs hover:border-hir-gold hover:-translate-y-0.5 cursor-pointer transition-all group"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-hir-neutral-dark">
+              Website Pages
+            </span>
+            <span className="p-2 rounded-xl bg-hir-cream/40 text-hir-deep group-hover:bg-hir-deep group-hover:text-white transition-colors">
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </span>
+          </div>
+          <div className="mt-3 flex items-baseline space-x-2">
+            <span className="text-3xl font-serif font-bold text-hir-deep">
+              {metrics?.pages?.total ?? 11}
+            </span>
+            <span className="text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+              Canonical
+            </span>
+          </div>
+          <div className="mt-3 pt-3 border-t border-hir-cream/60 flex justify-between text-[11px] text-hir-neutral">
+            <span>Core: <strong className="text-hir-charcoal">11 routes</strong></span>
+            <span>SEO: <strong className="text-emerald-700">Live</strong></span>
+          </div>
+        </div>
+
         {/* Projects KPI */}
         <div
           onClick={() => onNavigateTab('projects')}

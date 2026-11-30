@@ -17,6 +17,8 @@ export default function EventsManagerTab({
   token,
 }: EventsManagerTabProps) {
   const [filterStatus, setFilterStatus] = useState<'all' | 'upcoming' | 'completed'>('all');
+  const [filterDivision, setFilterDivision] = useState<'all' | 'media' | 'hub'>('all');
+  const [sortBy, setSortBy] = useState<'chronological' | 'reverse_chrono' | 'title_asc'>('chronological');
   const [searchQuery, setSearchQuery] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<EventItem | null>(null);
@@ -163,16 +165,36 @@ export default function EventsManagerTab({
     }
   };
 
-  const filteredEvents = events.filter((ev) => {
-    const isComp = Boolean(ev.is_completed ?? ev.isCompleted);
-    if (filterStatus === 'upcoming' && isComp) return false;
-    if (filterStatus === 'completed' && !isComp) return false;
+  const filteredEvents = events
+    .filter((ev) => {
+      const isComp = Boolean(ev.is_completed ?? ev.isCompleted);
+      if (filterStatus === 'upcoming' && isComp) return false;
+      if (filterStatus === 'completed' && !isComp) return false;
 
-    const q = searchQuery.toLowerCase();
-    const title = (ev.title_en || ev.title || '').toLowerCase();
-    const loc = (ev.location_en || ev.location || '').toLowerCase();
-    return !q || title.includes(q) || loc.includes(q);
-  });
+      const matchesDiv = filterDivision === 'all' || ev.division === filterDivision;
+
+      const q = searchQuery.toLowerCase();
+      const title = (ev.title_en || ev.title || '').toLowerCase();
+      const loc = (ev.location_en || ev.location || '').toLowerCase();
+      const matchesSearch = !q || title.includes(q) || loc.includes(q);
+      return matchesDiv && matchesSearch;
+    })
+    .sort((a, b) => {
+      if (sortBy === 'chronological') {
+        const dateA = new Date(a.start_datetime || a.startDatetime || 0).getTime();
+        const dateB = new Date(b.start_datetime || b.startDatetime || 0).getTime();
+        return dateA - dateB;
+      }
+      if (sortBy === 'reverse_chrono') {
+        const dateA = new Date(a.start_datetime || a.startDatetime || 0).getTime();
+        const dateB = new Date(b.start_datetime || b.startDatetime || 0).getTime();
+        return dateB - dateA;
+      }
+      if (sortBy === 'title_asc') {
+        return (a.title_en || a.title || '').localeCompare(b.title_en || b.title || '');
+      }
+      return 0;
+    });
 
   return (
     <div className="space-y-5">
@@ -201,52 +223,117 @@ export default function EventsManagerTab({
         </button>
       </div>
 
-      {/* Integrated Filter & Search */}
-      <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-hir-cream flex flex-col sm:flex-row items-center justify-between gap-3 shadow-2xs">
-        <div className="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
-          <button
-            type="button"
-            onClick={() => setFilterStatus('all')}
-            className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-center ${
-              filterStatus === 'all'
-                ? 'bg-hir-deep text-white shadow-xs'
-                : 'bg-hir-canvas text-hir-charcoal border border-hir-cream hover:bg-hir-cream/50'
-            }`}
-          >
-            All ({events.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilterStatus('upcoming')}
-            className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-center ${
-              filterStatus === 'upcoming'
-                ? 'bg-hir-deep text-white shadow-xs'
-                : 'bg-hir-canvas text-hir-charcoal border border-hir-cream hover:bg-hir-cream/50'
-            }`}
-          >
-            Upcoming
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilterStatus('completed')}
-            className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-center ${
-              filterStatus === 'completed'
-                ? 'bg-hir-deep text-white shadow-xs'
-                : 'bg-hir-canvas text-hir-charcoal border border-hir-cream hover:bg-hir-cream/50'
-            }`}
-          >
-            Completed
-          </button>
+      {/* Integrated Filter, Sort & Search */}
+      <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-hir-cream flex flex-col md:flex-row md:items-center md:justify-between gap-3 shadow-2xs">
+        {/* Timing Status & Division Filters */}
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Status Pills */}
+          <div className="flex items-center space-x-1 p-0.5 rounded-xl bg-hir-canvas border border-hir-cream">
+            <button
+              type="button"
+              onClick={() => setFilterStatus('all')}
+              className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
+                filterStatus === 'all'
+                  ? 'bg-hir-deep text-white shadow-xs'
+                  : 'text-hir-charcoal hover:text-hir-deep'
+              }`}
+            >
+              All ({events.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilterStatus('upcoming')}
+              className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
+                filterStatus === 'upcoming'
+                  ? 'bg-emerald-700 text-white shadow-xs'
+                  : 'text-hir-charcoal hover:text-hir-deep'
+              }`}
+            >
+              Upcoming
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilterStatus('completed')}
+              className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
+                filterStatus === 'completed'
+                  ? 'bg-hir-charcoal text-white shadow-xs'
+                  : 'text-hir-charcoal hover:text-hir-deep'
+              }`}
+            >
+              Past
+            </button>
+          </div>
+
+          {/* Division Pills */}
+          <div className="flex items-center space-x-1 p-0.5 rounded-xl bg-hir-canvas border border-hir-cream">
+            <button
+              type="button"
+              onClick={() => setFilterDivision('all')}
+              className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${
+                filterDivision === 'all'
+                  ? 'bg-hir-deep text-white shadow-xs font-semibold'
+                  : 'text-hir-neutral hover:text-hir-charcoal'
+              }`}
+            >
+              All Div
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilterDivision('media')}
+              className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${
+                filterDivision === 'media'
+                  ? 'bg-hir-deep text-white shadow-xs font-semibold'
+                  : 'text-hir-neutral hover:text-hir-charcoal'
+              }`}
+            >
+              Media
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilterDivision('hub')}
+              className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${
+                filterDivision === 'hub'
+                  ? 'bg-hir-deep text-white shadow-xs font-semibold'
+                  : 'text-hir-neutral hover:text-hir-charcoal'
+              }`}
+            >
+              Hub
+            </button>
+          </div>
         </div>
 
-        <div className="w-full sm:w-64">
-          <input
-            type="text"
-            placeholder="Search events..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full px-3.5 py-2 text-xs rounded-lg border border-hir-cream text-hir-charcoal focus:outline-none focus:border-hir-gold focus:ring-1 focus:ring-hir-gold bg-hir-canvas/40"
-          />
+        {/* Sort & Search Controls */}
+        <div className="flex items-center space-x-2 w-full md:w-auto">
+          {/* Sort Dropdown */}
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as any)}
+            className="px-3 py-2 text-xs rounded-xl border border-hir-cream bg-hir-canvas/70 text-hir-charcoal font-semibold focus:outline-none focus:ring-1 focus:ring-hir-gold"
+            aria-label="Sort events"
+          >
+            <option value="chronological">Date: Earliest First</option>
+            <option value="reverse_chrono">Date: Latest First</option>
+            <option value="title_asc">Title: (A-Z)</option>
+          </select>
+
+          {/* Search Box */}
+          <div className="relative flex-1 md:w-56">
+            <input
+              type="text"
+              placeholder="Search title, location..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-8 pr-3 py-2 text-xs rounded-xl border border-hir-cream text-hir-charcoal focus:outline-none focus:border-hir-gold focus:ring-1 focus:ring-hir-gold bg-hir-canvas/40"
+            />
+            <svg
+              className="w-3.5 h-3.5 text-hir-neutral absolute left-2.5 top-2.5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
         </div>
       </div>
 

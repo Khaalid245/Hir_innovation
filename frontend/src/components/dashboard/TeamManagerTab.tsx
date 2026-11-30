@@ -16,6 +16,8 @@ export default function TeamManagerTab({
   token,
 }: TeamManagerTabProps) {
   const [filterDivision, setFilterDivision] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState<'hierarchy' | 'name_asc' | 'division'>('hierarchy');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingMember, setEditingMember] = useState<TeamMemberItem | null>(null);
   const [saving, setSaving] = useState(false);
@@ -125,10 +127,30 @@ export default function TeamManagerTab({
     }
   };
 
-  const filteredTeam = team.filter((m) => {
-    if (filterDivision === 'all') return true;
-    return m.division === filterDivision;
-  });
+  const filteredTeam = team
+    .filter((m) => {
+      const matchesDiv = filterDivision === 'all' || m.division === filterDivision;
+      const q = searchQuery.toLowerCase();
+      const nameMatch = (m.name || '').toLowerCase();
+      const posMatch = (m.position_en || m.position || '').toLowerCase();
+      const matchesSearch = !q || nameMatch.includes(q) || posMatch.includes(q);
+      return matchesDiv && matchesSearch;
+    })
+    .sort((a, b) => {
+      if (sortBy === 'hierarchy') {
+        const orderA = a.display_order ?? 99;
+        const orderB = b.display_order ?? 99;
+        if (orderA !== orderB) return orderA - orderB;
+        return (a.name || '').localeCompare(b.name || '');
+      }
+      if (sortBy === 'name_asc') {
+        return (a.name || '').localeCompare(b.name || '');
+      }
+      if (sortBy === 'division') {
+        return (a.division || '').localeCompare(b.division || '');
+      }
+      return 0;
+    });
 
   return (
     <div className="space-y-5">
@@ -157,41 +179,78 @@ export default function TeamManagerTab({
         </button>
       </div>
 
-      {/* Filter */}
-      <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-hir-cream flex flex-wrap items-center gap-1.5 shadow-2xs">
-        <button
-          type="button"
-          onClick={() => setFilterDivision('all')}
-          className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-center ${
-            filterDivision === 'all'
-              ? 'bg-hir-deep text-white shadow-xs'
-              : 'bg-hir-canvas text-hir-charcoal border border-hir-cream hover:bg-hir-cream/50'
-          }`}
-        >
-          All ({team.length})
-        </button>
-        <button
-          type="button"
-          onClick={() => setFilterDivision('media')}
-          className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-center ${
-            filterDivision === 'media'
-              ? 'bg-hir-deep text-white shadow-xs'
-              : 'bg-hir-canvas text-hir-charcoal border border-hir-cream hover:bg-hir-cream/50'
-          }`}
-        >
-          HIR Media
-        </button>
-        <button
-          type="button"
-          onClick={() => setFilterDivision('hub')}
-          className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-center ${
-            filterDivision === 'hub'
-              ? 'bg-hir-deep text-white shadow-xs'
-              : 'bg-hir-canvas text-hir-charcoal border border-hir-cream hover:bg-hir-cream/50'
-          }`}
-        >
-          Innovation Hub
-        </button>
+      {/* Integrated Filter, Sort & Search */}
+      <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-hir-cream flex flex-col md:flex-row md:items-center md:justify-between gap-3 shadow-2xs">
+        {/* Division Filter Pills */}
+        <div className="flex items-center space-x-1 p-0.5 rounded-xl bg-hir-canvas border border-hir-cream">
+          <button
+            type="button"
+            onClick={() => setFilterDivision('all')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              filterDivision === 'all'
+                ? 'bg-hir-deep text-white shadow-xs'
+                : 'text-hir-charcoal hover:text-hir-deep'
+            }`}
+          >
+            All Members ({team.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setFilterDivision('media')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              filterDivision === 'media'
+                ? 'bg-hir-deep text-white shadow-xs'
+                : 'text-hir-charcoal hover:text-hir-deep'
+            }`}
+          >
+            HIR Media
+          </button>
+          <button
+            type="button"
+            onClick={() => setFilterDivision('hub')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              filterDivision === 'hub'
+                ? 'bg-hir-deep text-white shadow-xs'
+                : 'text-hir-charcoal hover:text-hir-deep'
+            }`}
+          >
+            Innovation Hub
+          </button>
+        </div>
+
+        {/* Sort & Search Controls */}
+        <div className="flex items-center space-x-2 w-full md:w-auto">
+          {/* Sort Dropdown */}
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as any)}
+            className="px-3 py-2 text-xs rounded-xl border border-hir-cream bg-hir-canvas/70 text-hir-charcoal font-semibold focus:outline-none focus:ring-1 focus:ring-hir-gold"
+            aria-label="Sort team members"
+          >
+            <option value="hierarchy">Sort: Executive Hierarchy</option>
+            <option value="name_asc">Sort: Name (A-Z)</option>
+            <option value="division">Sort: Division</option>
+          </select>
+
+          {/* Search Box */}
+          <div className="relative flex-1 md:w-56">
+            <input
+              type="text"
+              placeholder="Search name, position..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-8 pr-3 py-2 text-xs rounded-xl border border-hir-cream text-hir-charcoal focus:outline-none focus:border-hir-gold focus:ring-1 focus:ring-hir-gold bg-hir-canvas/40"
+            />
+            <svg
+              className="w-3.5 h-3.5 text-hir-neutral absolute left-2.5 top-2.5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+        </div>
       </div>
 
       {/* Team Table */}

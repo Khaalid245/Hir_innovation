@@ -1,4 +1,5 @@
 from django.utils.text import slugify
+from django.db.models import Case, When, Value, IntegerField
 from rest_framework import viewsets, filters, permissions
 from django_filters.rest_framework import DjangoFilterBackend
 from apps.content.models import (
@@ -38,20 +39,40 @@ def auto_unique_slug(model_cls, base_text, instance_pk=None):
     return slug
 
 
+CANONICAL_PAGE_ORDER = [
+    When(slug=s, then=Value(i))
+    for i, s in enumerate([
+        'home', 'about', 'media', 'hub', 'projects',
+        'news', 'events', 'gallery', 'team', 'partners', 'contact'
+    ])
+]
+
+
 class PageViewSet(viewsets.ModelViewSet):
     """
     API endpoint to retrieve and manage published website sections.
     Lookup by slug (e.g. /api/v1/pages/about/).
+    Orders by canonical institutional site hierarchy by default.
     """
     lookup_field = 'slug'
     serializer_class = PageSerializer
     permission_classes = [permissions.AllowAny]
+    filter_backends = [filters.SearchFilter, filters.OrderingFilter]
+    search_fields = ['title_en', 'title_so', 'headline_en', 'headline_so', 'subtitle_en', 'slug']
+    ordering_fields = ['slug', 'title_en', 'updated_at', 'published_at']
 
     def get_queryset(self):
         manage = self.request.query_params.get('manage') == '1' or self.request.query_params.get('all') == 'true' if self.request else False
-        if manage or self.action in ['update', 'partial_update', 'destroy']:
-            return Page.objects.all().order_by('slug')
-        return Page.objects.published().order_by('slug')
+        base_qs = Page.objects.all() if (manage or self.action in ['update', 'partial_update', 'destroy']) else Page.objects.published()
+
+        # If explicit ordering is provided, defer to DRF filter backend
+        if self.request and self.request.query_params.get('ordering'):
+            return base_qs
+
+        # Otherwise preserve the canonical institutional hierarchy
+        return base_qs.annotate(
+            hierarchy_rank=Case(*CANONICAL_PAGE_ORDER, default=Value(99), output_field=IntegerField())
+        ).order_by('hierarchy_rank')
 
 
 class ProjectViewSet(viewsets.ModelViewSet):
@@ -131,7 +152,8 @@ class EventViewSet(viewsets.ModelViewSet):
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['division']
     search_fields = ['title_en', 'title_so', 'summary_en', 'location_en', 'category_en']
-    ordering_fields = ['start_datetime']
+    ordering_fields = ['start_datetime', 'title_en', 'created_at']
+    ordering = ['-start_datetime']
 
     def get_queryset(self):
         manage = self.request.query_params.get('manage') == '1' or self.request.query_params.get('all') == 'true' if self.request else False
@@ -160,6 +182,10 @@ class GalleryCategoryViewSet(viewsets.ModelViewSet):
     lookup_field = 'slug'
     serializer_class = GalleryCategorySerializer
     permission_classes = [permissions.AllowAny]
+    filter_backends = [filters.SearchFilter, filters.OrderingFilter]
+    search_fields = ['name_en', 'name_so', 'description_en']
+    ordering_fields = ['display_order', 'name_en', 'event_date']
+    ordering = ['display_order', 'name_en']
     queryset = GalleryCategory.objects.all().order_by('display_order', 'name_en')
     pagination_class = None
 
@@ -206,9 +232,11 @@ class TeamMemberViewSet(viewsets.ModelViewSet):
     """API endpoint for team member profiles."""
     serializer_class = TeamMemberSerializer
     permission_classes = [permissions.AllowAny]
-    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
-    filterset_fields = ['division']
-    search_fields = ['name', 'position_en', 'position_so']
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
+    filterset_fields = ['division', 'is_published']
+    search_fields = ['name', 'position_en', 'position_so', 'bio_en']
+    ordering_fields = ['display_order', 'name', 'id']
+    ordering = ['display_order', 'name']
 
     def get_queryset(self):
         manage = self.request.query_params.get('manage') == '1' or self.request.query_params.get('all') == 'true' if self.request else False
@@ -221,9 +249,11 @@ class PartnerViewSet(viewsets.ModelViewSet):
     """API endpoint for institutional partners and logos."""
     serializer_class = PartnerSerializer
     permission_classes = [permissions.AllowAny]
-    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
-    filterset_fields = ['is_featured', 'category_en']
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
+    filterset_fields = ['is_featured', 'is_published', 'category_en']
     search_fields = ['name', 'description_en', 'description_so', 'category_en']
+    ordering_fields = ['display_order', 'name', 'id']
+    ordering = ['display_order', 'name']
 
     def get_queryset(self):
         manage = self.request.query_params.get('manage') == '1' or self.request.query_params.get('all') == 'true' if self.request else False

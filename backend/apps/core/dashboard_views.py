@@ -131,6 +131,9 @@ class DashboardStatsView(APIView):
 
     @extend_schema(summary="CMS Dashboard Live Metrics")
     def get(self, request):
+        # 0. Website Pages Breakdown
+        total_pages = Page.objects.count()
+
         # 1. Projects Breakdown
         total_projects = Project.objects.count()
         published_projects = Project.objects.filter(status='published').count()
@@ -209,6 +212,9 @@ class DashboardStatsView(APIView):
 
         return Response({
             "metrics": {
+                "pages": {
+                    "total": total_pages,
+                },
                 "projects": {
                     "total": total_projects,
                     "published": published_projects,

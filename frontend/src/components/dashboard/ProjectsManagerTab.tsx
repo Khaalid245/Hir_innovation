@@ -17,6 +17,8 @@ export default function ProjectsManagerTab({
   token,
 }: ProjectsManagerTabProps) {
   const [filterDivision, setFilterDivision] = useState<string>('all');
+  const [filterStatus, setFilterStatus] = useState<'all' | 'published' | 'draft'>('all');
+  const [sortBy, setSortBy] = useState<'featured' | 'newest' | 'oldest' | 'title_asc' | 'title_desc'>('featured');
   const [searchQuery, setSearchQuery] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<ProjectItem | null>(null);
@@ -161,14 +163,40 @@ export default function ProjectsManagerTab({
     }
   };
 
-  const filteredProjects = projects.filter((p) => {
-    const matchesDiv = filterDivision === 'all' || p.division === filterDivision;
-    const q = searchQuery.toLowerCase();
-    const title = (p.title_en || p.title || '').toLowerCase();
-    const client = (p.client_en || p.client || '').toLowerCase();
-    const matchesSearch = !q || title.includes(q) || client.includes(q);
-    return matchesDiv && matchesSearch;
-  });
+  const filteredProjects = projects
+    .filter((p) => {
+      const matchesDiv = filterDivision === 'all' || p.division === filterDivision;
+      const matchesStatus =
+        filterStatus === 'all' ||
+        (filterStatus === 'published' && (p.status === 'published' || !p.status)) ||
+        (filterStatus === 'draft' && p.status === 'draft');
+      const q = searchQuery.toLowerCase();
+      const title = (p.title_en || p.title || '').toLowerCase();
+      const client = (p.client_en || p.client || '').toLowerCase();
+      const matchesSearch = !q || title.includes(q) || client.includes(q);
+      return matchesDiv && matchesStatus && matchesSearch;
+    })
+    .sort((a, b) => {
+      if (sortBy === 'featured') {
+        const featA = a.is_featured ?? a.isFeatured ? 1 : 0;
+        const featB = b.is_featured ?? b.isFeatured ? 1 : 0;
+        if (featA !== featB) return featB - featA;
+        return (b.id || 0) - (a.id || 0);
+      }
+      if (sortBy === 'newest') {
+        return (b.id || 0) - (a.id || 0);
+      }
+      if (sortBy === 'oldest') {
+        return (a.id || 0) - (b.id || 0);
+      }
+      if (sortBy === 'title_asc') {
+        return (a.title_en || a.title || '').localeCompare(b.title_en || b.title || '');
+      }
+      if (sortBy === 'title_desc') {
+        return (b.title_en || b.title || '').localeCompare(a.title_en || a.title || '');
+      }
+      return 0;
+    });
 
   return (
     <div className="space-y-5">
@@ -197,52 +225,119 @@ export default function ProjectsManagerTab({
         </button>
       </div>
 
-      {/* Integrated Filter & Search Bar */}
-      <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-hir-cream flex flex-col sm:flex-row items-center justify-between gap-3 shadow-2xs">
-        <div className="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
-          <button
-            type="button"
-            onClick={() => setFilterDivision('all')}
-            className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-center ${
-              filterDivision === 'all'
-                ? 'bg-hir-deep text-white shadow-xs'
-                : 'bg-hir-canvas text-hir-charcoal border border-hir-cream hover:bg-hir-cream/50'
-            }`}
-          >
-            All ({projects.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilterDivision('media')}
-            className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-center ${
-              filterDivision === 'media'
-                ? 'bg-hir-deep text-white shadow-xs'
-                : 'bg-hir-canvas text-hir-charcoal border border-hir-cream hover:bg-hir-cream/50'
-            }`}
-          >
-            HIR Media
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilterDivision('hub')}
-            className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-center ${
-              filterDivision === 'hub'
-                ? 'bg-hir-deep text-white shadow-xs'
-                : 'bg-hir-canvas text-hir-charcoal border border-hir-cream hover:bg-hir-cream/50'
-            }`}
-          >
-            Innovation Hub
-          </button>
+      {/* Integrated Filter, Sort & Search Bar */}
+      <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-hir-cream flex flex-col md:flex-row md:items-center md:justify-between gap-3 shadow-2xs">
+        {/* Division & Status Filters */}
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Division Pills */}
+          <div className="flex items-center space-x-1 p-0.5 rounded-xl bg-hir-canvas border border-hir-cream">
+            <button
+              type="button"
+              onClick={() => setFilterDivision('all')}
+              className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
+                filterDivision === 'all'
+                  ? 'bg-hir-deep text-white shadow-xs'
+                  : 'text-hir-charcoal hover:text-hir-deep'
+              }`}
+            >
+              All ({projects.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilterDivision('media')}
+              className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
+                filterDivision === 'media'
+                  ? 'bg-hir-deep text-white shadow-xs'
+                  : 'text-hir-charcoal hover:text-hir-deep'
+              }`}
+            >
+              Media
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilterDivision('hub')}
+              className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
+                filterDivision === 'hub'
+                  ? 'bg-hir-deep text-white shadow-xs'
+                  : 'text-hir-charcoal hover:text-hir-deep'
+              }`}
+            >
+              Hub
+            </button>
+          </div>
+
+          {/* Status Pills */}
+          <div className="flex items-center space-x-1 p-0.5 rounded-xl bg-hir-canvas border border-hir-cream">
+            <button
+              type="button"
+              onClick={() => setFilterStatus('all')}
+              className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${
+                filterStatus === 'all'
+                  ? 'bg-hir-charcoal text-white shadow-xs font-semibold'
+                  : 'text-hir-neutral hover:text-hir-charcoal'
+              }`}
+            >
+              All Status
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilterStatus('published')}
+              className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${
+                filterStatus === 'published'
+                  ? 'bg-emerald-700 text-white shadow-xs font-semibold'
+                  : 'text-hir-neutral hover:text-hir-charcoal'
+              }`}
+            >
+              Published
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilterStatus('draft')}
+              className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${
+                filterStatus === 'draft'
+                  ? 'bg-amber-600 text-white shadow-xs font-semibold'
+                  : 'text-hir-neutral hover:text-hir-charcoal'
+              }`}
+            >
+              Draft
+            </button>
+          </div>
         </div>
 
-        <div className="w-full sm:w-64">
-          <input
-            type="text"
-            placeholder="Search projects..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full px-3.5 py-2 text-xs rounded-lg border border-hir-cream text-hir-charcoal focus:outline-none focus:border-hir-gold focus:ring-1 focus:ring-hir-gold bg-hir-canvas/40"
-          />
+        {/* Sort & Search Controls */}
+        <div className="flex items-center space-x-2 w-full md:w-auto">
+          {/* Sort Dropdown */}
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as any)}
+            className="px-3 py-2 text-xs rounded-xl border border-hir-cream bg-hir-canvas/70 text-hir-charcoal font-semibold focus:outline-none focus:ring-1 focus:ring-hir-gold"
+            aria-label="Sort projects"
+          >
+            <option value="featured">Sort: Featured First</option>
+            <option value="newest">Sort: Newest First</option>
+            <option value="oldest">Sort: Oldest First</option>
+            <option value="title_asc">Sort: Title (A-Z)</option>
+            <option value="title_desc">Sort: Title (Z-A)</option>
+          </select>
+
+          {/* Search Box */}
+          <div className="relative flex-1 md:w-56">
+            <input
+              type="text"
+              placeholder="Search title, client..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-8 pr-3 py-2 text-xs rounded-xl border border-hir-cream text-hir-charcoal focus:outline-none focus:border-hir-gold focus:ring-1 focus:ring-hir-gold bg-hir-canvas/40"
+            />
+            <svg
+              className="w-3.5 h-3.5 text-hir-neutral absolute left-2.5 top-2.5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
         </div>
       </div>
 

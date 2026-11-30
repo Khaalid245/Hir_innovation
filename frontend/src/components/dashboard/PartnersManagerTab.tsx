@@ -15,6 +15,9 @@ export default function PartnersManagerTab({
   onRefresh,
   token,
 }: PartnersManagerTabProps) {
+  const [filterTier, setFilterTier] = useState<'all' | 'featured' | 'strategic'>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState<'display_order' | 'name_asc'>('display_order');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingPartner, setEditingPartner] = useState<PartnerItem | null>(null);
   const [saving, setSaving] = useState(false);
@@ -128,6 +131,29 @@ export default function PartnersManagerTab({
     }
   };
 
+  const filteredPartners = partners
+    .filter((p) => {
+      if (filterTier === 'featured' && !p.is_featured) return false;
+      if (filterTier === 'strategic' && !p.category_en?.toLowerCase().includes('strategic')) return false;
+
+      const q = searchQuery.toLowerCase();
+      const name = (p.name || '').toLowerCase();
+      const cat = (p.category_en || p.category_so || '').toLowerCase();
+      return !q || name.includes(q) || cat.includes(q);
+    })
+    .sort((a, b) => {
+      if (sortBy === 'display_order') {
+        const orderA = a.display_order ?? 99;
+        const orderB = b.display_order ?? 99;
+        if (orderA !== orderB) return orderA - orderB;
+        return (a.name || '').localeCompare(b.name || '');
+      }
+      if (sortBy === 'name_asc') {
+        return (a.name || '').localeCompare(b.name || '');
+      }
+      return 0;
+    });
+
   return (
     <div className="space-y-5">
       {/* Friendly Header */}
@@ -155,6 +181,79 @@ export default function PartnersManagerTab({
         </button>
       </div>
 
+      {/* Integrated Filter, Sort & Search */}
+      <div className="bg-white p-3.5 sm:p-4 rounded-2xl border border-hir-cream flex flex-col md:flex-row md:items-center md:justify-between gap-3 shadow-2xs">
+        {/* Tier Filter Pills */}
+        <div className="flex items-center space-x-1 p-0.5 rounded-xl bg-hir-canvas border border-hir-cream">
+          <button
+            type="button"
+            onClick={() => setFilterTier('all')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              filterTier === 'all'
+                ? 'bg-hir-deep text-white shadow-xs'
+                : 'text-hir-charcoal hover:text-hir-deep'
+            }`}
+          >
+            All ({partners.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setFilterTier('featured')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              filterTier === 'featured'
+                ? 'bg-hir-deep text-white shadow-xs'
+                : 'text-hir-charcoal hover:text-hir-deep'
+            }`}
+          >
+            Homepage Strip
+          </button>
+          <button
+            type="button"
+            onClick={() => setFilterTier('strategic')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              filterTier === 'strategic'
+                ? 'bg-hir-deep text-white shadow-xs'
+                : 'text-hir-charcoal hover:text-hir-deep'
+            }`}
+          >
+            Strategic
+          </button>
+        </div>
+
+        {/* Sort & Search Controls */}
+        <div className="flex items-center space-x-2 w-full md:w-auto">
+          {/* Sort Dropdown */}
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as any)}
+            className="px-3 py-2 text-xs rounded-xl border border-hir-cream bg-hir-canvas/70 text-hir-charcoal font-semibold focus:outline-none focus:ring-1 focus:ring-hir-gold"
+            aria-label="Sort partners"
+          >
+            <option value="display_order">Sort: Display Order</option>
+            <option value="name_asc">Sort: Name (A-Z)</option>
+          </select>
+
+          {/* Search Box */}
+          <div className="relative flex-1 md:w-56">
+            <input
+              type="text"
+              placeholder="Search partner, sector..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-8 pr-3 py-2 text-xs rounded-xl border border-hir-cream text-hir-charcoal focus:outline-none focus:border-hir-gold focus:ring-1 focus:ring-hir-gold bg-hir-canvas/40"
+            />
+            <svg
+              className="w-3.5 h-3.5 text-hir-neutral absolute left-2.5 top-2.5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
       {/* Partners Table */}
       <div className="bg-white rounded-2xl border border-hir-cream shadow-2xs overflow-hidden">
         <div className="overflow-x-auto">
@@ -170,14 +269,14 @@ export default function PartnersManagerTab({
               </tr>
             </thead>
             <tbody className="divide-y divide-hir-cream/60">
-              {partners.length === 0 ? (
+              {filteredPartners.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-5 py-8 text-center text-hir-neutral">
-                    No partners registered yet.
+                    No partners matching current filters.
                   </td>
                 </tr>
               ) : (
-                partners.map((p) => {
+                filteredPartners.map((p) => {
                   const logoUrl = getMediaUrl(p.logo);
                   const isFeat = Boolean(p.is_featured);
                   return (
